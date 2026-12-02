@@ -12,6 +12,7 @@ import { S } from "../core/state.js";
 import { today, addDays, toMin, nowMin, n1, n2, fromMin } from "../core/time.js";
 import * as N from "../domain/nutrition.js";
 import { calFlag } from "../domain/calendar.js";
+import { $t } from "../core/i18n.js";
 
 const DAYS = 3;
 const ID_BASE = 7000;
@@ -89,7 +90,7 @@ function build() {
         out.push({
           id: ID_BASE + k * 40 + i,
           title: `${N.mealName(m)} · ${sh[m.id].shown}`,
-          body: "30 dakika sonra. " + m.options.map((o) => o.label).join(" ya da "),
+          body: $t("30 dakika sonra. {opts}", { opts: m.options.map((o) => o.label).join($t(" ya da ")) }),
           schedule: { at: when, allowWhileIdle: true },
           extra: { route: "beslenme", date: d },
         });
@@ -107,8 +108,8 @@ function build() {
               if (when.getTime() > now)
                 out.push({
                   id: ID_BASE + 30,
-                  title: "Su",
-                  body: `${n2(w)} / ${n1(tg)} L. Bu saate kadar yaklaşık ${n2(due)} L hedefleniyor.`,
+                  title: $t("Su"),
+                  body: $t("{w} / {tg} L. Bu saate kadar yaklaşık {due} L hedefleniyor.", { w: n2(w), tg: n1(tg), due: n2(due) }),
                   schedule: { at: when, allowWhileIdle: true },
                   extra: { route: "bugun" },
                 });
@@ -120,8 +121,8 @@ function build() {
         [660, 900].forEach((m, j) =>
           out.push({
             id: ID_BASE + k * 40 + 30 + j,
-            title: "Su",
-            body: m === 660 ? `Günün ilk yarım litresi. Hedef ${n1(tg)} L.` : `Öğleden sonra su molası. Hedef ${n1(tg)} L.`,
+            title: $t("Su"),
+            body: m === 660 ? $t("Günün ilk yarım litresi. Hedef {tg} L.", { tg: n1(tg) }) : $t("Öğleden sonra su molası. Hedef {tg} L.", { tg: n1(tg) }),
             schedule: { at: at(d, m), allowWhileIdle: true },
             extra: { route: "bugun" },
           })

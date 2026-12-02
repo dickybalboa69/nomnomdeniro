@@ -7,13 +7,14 @@
 import { S, invalidate } from "./state.js";
 import { clone, today } from "./time.js";
 import { toast } from "../ui/toast.js";
+import { $t } from "./i18n.js";
 
 const NSUB = 16;
 const queues = {};
 
 export function writeDoc(path, data) {
   if (!S.db) {
-    toast("Kaydedilemedi: veritabanına bağlı değil.", { kind: "error" });
+    toast($t("Kaydedilemedi: veritabanına bağlı değil."), { kind: "error" });
     return Promise.resolve();
   }
   const q = queues[path] || (queues[path] = { busy: false, next: null, p: null });
@@ -50,10 +51,10 @@ export function fail(e) {
   const c = e && e.code;
   const msg =
     c === "quota_exceeded"
-      ? "Depolama sınırı doldu. Claude'a söyle, eski kayıtları toparlasın."
+      ? $t("Depolama sınırı doldu. Claude'a söyle, eski kayıtları toparlasın.")
       : c === "revoked"
-        ? "Bu sayfanın veri erişimi kapandı."
-        : "Kayıt sırasında bir hata oldu (" + (c || "bilinmiyor") + "). Tekrar dene.";
+        ? $t("Bu sayfanın veri erişimi kapandı.")
+        : $t("Kayıt sırasında bir hata oldu ({code}). Tekrar dene.", { code: c || "?" });
   toast(msg, { kind: "error" });
 }
 
@@ -66,7 +67,7 @@ function sub(name, ref, mapFn) {
     },
     (e) => {
       S.loaded[name] = true;
-      toast("Veri okunamadı (" + ((e && e.code) || "hata") + ").", { kind: "error" });
+      toast($t("Veri okunamadı ({code}).", { code: (e && e.code) || "?" }), { kind: "error" });
       invalidate();
     }
   );
@@ -204,7 +205,7 @@ export const isLoaded = (...names) => names.every((n) => S.loaded[n]);
 export function saveSettings(patch) {
   // Never write settings/main before it has loaded: the write replaces the whole document.
   if (!S.loaded.settings) {
-    toast("Ayarlar henüz yüklenmedi, birkaç saniye sonra tekrar dene.", { kind: "error" });
+    toast($t("Ayarlar henüz yüklenmedi, birkaç saniye sonra tekrar dene."), { kind: "error" });
     return Promise.resolve();
   }
   S.settings = Object.assign({}, S.settings, patch);

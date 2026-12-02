@@ -3,6 +3,7 @@
 import { S, invalidate } from "../core/state.js";
 import { html } from "../core/dom.js";
 import { icon } from "./icons.js";
+import { $t } from "../core/i18n.js";
 
 let seq = 0;
 const timers = new Map();
@@ -54,9 +55,9 @@ export function toastsView() {
     (t) => html`<div class="toast ${t.kind === "error" ? "is-error" : ""} ${t.leaving ? "is-leaving" : ""}"
       data-key="t${t.id}" role="status">
       <span class="toast-text">${t.text}</span>
-      ${t.undo ? html`<button class="toast-btn" data-a="toastUndo" data-id="${t.id}">Geri al</button>` : ""}
+      ${t.undo ? html`<button class="toast-btn" data-a="toastUndo" data-id="${t.id}">${$t("Geri al")}</button>` : ""}
       ${t.kind === "error"
-        ? html`<button class="toast-x" data-a="toastClose" data-id="${t.id}" aria-label="Kapat">${icon("x", 18)}</button>`
+        ? html`<button class="toast-x" data-a="toastClose" data-id="${t.id}" aria-label="${$t("Kapat")}">${icon("x", 18)}</button>`
         : ""}
     </div>`
   )}`;

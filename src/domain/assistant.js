@@ -10,20 +10,21 @@ import * as T from "./training.js";
 import * as N from "./nutrition.js";
 import * as L from "./life.js";
 import { calMulti } from "./calendar.js";
+import { $t, $tk, getLang } from "../core/i18n.js";
 
 export const QS = [
-  "Bu hafta nasıl gidiyorum?",
-  "Bugün ne yapmalıyım?",
-  "Sıradaki antrenmanda hangi ağırlıkları artırmalıyım?",
-  "Bir öğünü kaçırdım, şimdi ne yapayım?",
+  $tk("Bu hafta nasıl gidiyorum?"),
+  $tk("Bugün ne yapmalıyım?"),
+  $tk("Sıradaki antrenmanda hangi ağırlıkları artırmalıyım?"),
+  $tk("Bir öğünü kaçırdım, şimdi ne yapayım?"),
 ];
-export const QS_CMD = ["0,5 litre su içtim", "2 bardak çay içtim", "Yarın 19:00 için kahve planı ekle", "Bugüne iş ekle: rapor taslağı"];
-export const BRIEF_Q = "Günün özeti";
+export const QS_CMD = [$tk("0,5 litre su içtim"), $tk("2 bardak çay içtim"), $tk("Yarın 19:00 için kahve planı ekle"), $tk("Bugüne iş ekle: rapor taslağı")];
+export const BRIEF_Q = $tk("Günün özeti");
 const BRIEF =
   "Bugünün brifingini ver. Önce bugün takvimde, işte ve sosyal planlarda ne olduğunu söyle. Sonra dünün kısa özetini ver (uyku, su ve kahve, öğünler, mesai, antrenman). En sonda bugün için tek bir küçük öneri yaz. Kısa tut.";
 
 const RULES = `Sen Claude'sun; kişisel takip uygulaması Nomnomdeniro'nun içindeki yardımcısın. Kullanıcı uygulamadaki kendi kayıtları hakkında soru soruyor. Kurallar:
-- Türkçe yaz. Kısa, somut ve uygulanabilir ol; uzun teori anlatma. Dürüst ve gerçekçi ol: moral vermek için övme, suçlayıcı da olma.
+- {LANG} Kısa, somut ve uygulanabilir ol; uzun teori anlatma. Dürüst ve gerçekçi ol: moral vermek için övme, suçlayıcı da olma.
 - Yalnızca aşağıdaki uygulama verilerine ve genel bilgine dayan. Veride olmayan bir kaydı uydurma; bilmiyorsan söyle.
 - Diyet planını diyetisyeni hazırlıyor. Kalori, porsiyon ya da plan değişikliği önerme; gerekiyorsa "diyetisyenine sor" de. Plandaki mevcut seçenekleri hatırlatabilirsin.
 - Ağrı, sakatlık, ilaç, hastalık gibi tıbbi konularda tahmin yürütme; doktora yönlendir. Ruhsal olarak zor bir andan söz ederse sıcak ve kısa karşılık ver, psikoloğuyla ya da güvendiği biriyle konuşmasını öner; kendine zarar verme düşüncesinden söz ederse acil durumda 112'yi aramasını söyle.
@@ -36,7 +37,7 @@ const RULES_CMD = `Sen Nomnomdeniro uygulamasının kayıt asistanısın. Kullan
 - Tarihleri YYYY-AA-GG, saatleri SS:DD biçiminde ver. "Bugün", "yarın" ve gün adları için aşağıdaki tarih listesini kullan.
 - Bir bilgi eksikse ya da hangi kaydı kastettiği belirsizse araç çağırma; tek bir kısa soru sor.
 - Silme ya da değiştirme yapamazsın. İstenirse bunun uygulamadan elle yapılabildiğini söyle.
-- Araçlar bitince ne kaydettiğini bir iki kısa cümleyle Türkçe söyle. Tavsiye ya da yorum ekleme. Düz metin yaz.`;
+- Araçlar bitince ne kaydettiğini bir iki kısa cümleyle {LANG2} Tavsiye ya da yorum ekleme. Düz metin yaz.`;
 
 const fmtSet = (s, it) => (it && it.type === "bodyweight" ? s.reps + " tekrar" : (s.kg ?? "?") + "×" + s.reps);
 const fmtSets = (ss, it) => ss.map((s) => fmtSet(s, it)).join(", ");
@@ -435,7 +436,7 @@ function speak(tx) {
   if (!S.tts || !S.ui.ttsOn || !tx) return;
   try {
     S.tts
-      .speak(String(tx).replace(/\*\*/g, "").replace(/^- /gm, "").slice(0, 1900), { language: "tr" })
+      .speak(String(tx).replace(/\*\*/g, "").replace(/^- /gm, "").slice(0, 1900), { language: getLang() })
       .catch(() => {});
   } catch (e) {
     /* tts is optional */
@@ -488,13 +489,13 @@ export async function send(text) {
   U.chatPending = "";
   U.chatCtl = new AbortController();
   invalidate();
-  const content = q === BRIEF_Q ? BRIEF : q;
+  const content = q === BRIEF_Q || q === $t(BRIEF_Q) ? BRIEF : q;
   const turns = cmd
     ? [
-        { role: "user", content: RULES_CMD + "\n\n" + cmdContext() },
+        { role: "user", content: RULES_CMD.replace("{LANG2}", getLang() === "en" ? "İngilizce (English) söyle." : "Türkçe söyle.") + "\n\n" + cmdContext() },
         { role: "user", content },
       ]
-    : [{ role: "user", content: RULES + "\n\nUYGULAMA VERİLERİ\n" + buildContext() }].concat(hist, [{ role: "user", content }]);
+    : [{ role: "user", content: RULES.replace("{LANG}", getLang() === "en" ? "İngilizce (English) yaz; veriler Türkçe olsa da cevabın İngilizce olsun." : "Türkçe yaz.") + "\n\nUYGULAMA VERİLERİ\n" + buildContext() }].concat(hist, [{ role: "user", content }]);
   const opts = {
     signal: U.chatCtl.signal,
     onText: (u) => {
@@ -509,23 +510,23 @@ export async function send(text) {
   let reply = "";
   try {
     const r = await sample(turns, opts);
-    reply = r.text + (r.truncated ? "\n(Cevap yarıda kesildi; daha kısa bir soru dene.)" : "");
+    reply = r.text + (r.truncated ? "\n" + $t("(Cevap yarıda kesildi; daha kısa bir soru dene.)") : "");
     S.chat = S.chat.concat([{ role: "a", text: reply, at: Date.now() }]);
   } catch (e) {
     const c = e && e.code;
-    if (e && e.text && c !== "refused") S.chat = S.chat.concat([{ role: "a", text: e.text + "\n(yarıda kaldı)", at: Date.now() }]);
+    if (e && e.text && c !== "refused") S.chat = S.chat.concat([{ role: "a", text: e.text + "\n" + $t("(yarıda kaldı)"), at: Date.now() }]);
     if (c === "cancelled") {
       /* user stopped it */
     } else if (c === "tools_unavailable") {
       S.sampleTools = false;
       U.asstMode = "ask";
-      U.chatErr = "Bu görünümde komut modu kullanılamıyor. Soru modunda devam edebilirsin.";
+      U.chatErr = $t("Bu görünümde komut modu kullanılamıyor. Soru modunda devam edebilirsin.");
     } else if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(c)) S.sample = null;
-    else if (c === "rate_limited") U.chatErr = "Kullanım sınırına takıldı. Biraz sonra tekrar dene.";
-    else if (c === "session_expired") U.chatErr = "Oturumun kapanmış. claude.ai'da yeniden giriş yap.";
-    else if (c === "refused") U.chatErr = "Claude buna cevap vermedi. Başka şekilde yaz.";
-    else if (c === "prompt_too_large") U.chatErr = "Mesaj çok uzun oldu. Sohbeti temizleyip tekrar dene.";
-    else U.chatErr = "Cevap alınamadı. Bağlantını kontrol edip tekrar dene." + (cmd ? " Kayıtların bir kısmı işlenmiş olabilir; ilgili sekmeden kontrol et." : "");
+    else if (c === "rate_limited") U.chatErr = $t("Kullanım sınırına takıldı. Biraz sonra tekrar dene.");
+    else if (c === "session_expired") U.chatErr = $t("Oturumun kapanmış. claude.ai'da yeniden giriş yap.");
+    else if (c === "refused") U.chatErr = $t("Claude buna cevap vermedi. Başka şekilde yaz.");
+    else if (c === "prompt_too_large") U.chatErr = $t("Mesaj çok uzun oldu. Sohbeti temizleyip tekrar dene.");
+    else U.chatErr = $t("Cevap alınamadı. Bağlantını kontrol edip tekrar dene.") + (cmd ? " " + $t("Kayıtların bir kısmı işlenmiş olabilir; ilgili sekmeden kontrol et.") : "");
   }
   U.chatBusy = false;
   U.chatPending = "";

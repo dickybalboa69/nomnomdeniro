@@ -1,11 +1,13 @@
 # Nomnomdeniro
 
+**Türkçe** · [English](README.en.md)
+
 Diyetisyeninin beslenme planını, antrenman programını, kilonu, suyunu ve uykunu tek yerde
 takip etmek için açık kaynaklı, **internetsiz çalışan** bir Android uygulaması.
 Hesap yok, sunucu yok, reklam yok: kayıtların yalnızca kendi telefonunda durur.
 
-*An offline, open-source daily tracker (Turkish UI) for a dietitian's meal plan, a gym program,
-body measurements, water and sleep. Android app via Capacitor; no account, no server.*
+*An offline, open-source daily tracker for a dietitian's meal plan, a gym program, body
+measurements, water and sleep. Turkish and English interface. English README: [README.en.md](README.en.md).*
 
 ## Neler var
 
@@ -20,6 +22,8 @@ body measurements, water and sleep. Android app via Capacitor; no account, no se
   takvim. Kullanmadığını Ayarlar'dan kapatırsın.
 - **Hatırlatıcılar** — öğünden 30 dk önce ve su gerisinde kalınca telefon bildirimi (internet gerekmez).
 - **Yedek** — her değişiklikten sonra otomatik yedek dosyası; istediğin zaman paylaş ya da geri yükle.
+- **Türkçe ve İngilizce** — telefonun diline göre otomatik seçilir; Ayarlar → *Dil · Language*'dan
+  değiştirebilirsin. Tarih, sayı (75,5 / 75.5) ve örnek veriler de seçilen dile göre gelir.
 
 > Uygulama **porsiyon ya da kalori hesaplamaz** ve plan önermez. Yalnızca senin girdiğin planı
 > gösterir ve ne olduğunu kaydeder. Beslenme ve sağlıkla ilgili kararları diyetisyeninle ya da
@@ -159,6 +163,7 @@ böylece ekran ve kural kodu iki hedefte de aynıdır.
 
 ```
 src/core/       zaman, html şablonları + morph, durum, veritabanı bağlantısı, çizim döngüsü/yönlendirici
+src/core/i18n.js  arayüz dili: $t(), dil seçimi · src/i18n/en.js İngilizce çeviriler
 src/domain/     DOM'suz kurallar: nutrition, training, life, calendar, assistant, system, transfer, examples
 src/ui/         ikonlar, ortak bileşenler, grafikler, kadran, alt sayfa, bildirim
 src/screens/    today, nutrition, plan (plan düzenleyici), training, progress, life, assistant, more
@@ -181,7 +186,9 @@ Hata bildirimi ve önerilere açık: bir **Issue** aç ya da **Pull Request** g�
 - Sağlık kuralları korunur: uygulama porsiyon ya da kalori değiştirmez, plan önermez;
   ağırlık artışı her seferinde bir adımdır ve 10 kg üzeri bir adım yazım hatası sayılıp
   kendiliğinden uygulanmaz.
-- Arayüz metinleri Türkçe. Başka bir dil eklemek istersen önce bir Issue'da konuşalım.
+- Arayüz metinleri kodda Türkçe yazılır ve `$t("…")` ile sarılır; İngilizcesi `src/i18n/en.js`'te.
+  Yeni bir metin eklediğinde İngilizcesini de ekle (`npm test` eksik çeviriyi yakalar). Yeni bir dil
+  eklemek için `src/i18n/en.js`'i örnek alıp `src/core/i18n.js`'e kaydet.
 - Kişisel verini (yedek dosyaları, ölçümler, ekran görüntüsündeki kayıtlar) Issue'lara ekleme.
 
 ## Lisans

@@ -11,7 +11,7 @@ import {
 } from "../core/time.js";
 import { icon } from "../ui/icons.js";
 import { dial } from "../ui/dial.js";
-import { head, section, li, badge } from "../ui/kit.js";
+import { head, section, li, badge, seg } from "../ui/kit.js";
 import { toast } from "../ui/toast.js";
 import * as N from "../domain/nutrition.js";
 import * as T from "../domain/training.js";
@@ -19,6 +19,7 @@ import * as L from "../domain/life.js";
 import { calOn, calFlag, calName } from "../domain/calendar.js";
 import { IS_ANDROID } from "../platform/target.js";
 import { loadExamples } from "../domain/examples.js";
+import { $t, $tk, getLang } from "../core/i18n.js";
 
 /* ---------- model ---------- */
 
@@ -84,10 +85,10 @@ function nowItems(t, nowM) {
     items.push({
       pri: 0,
       kind: "train",
-      label: "Antrenman sürüyor",
-      title: `${S.cur.day} günü · ${c.done}/${c.total} set`,
-      btns: html`<a class="btn primary block" href="#antrenman">Devam et</a>`,
-      short: "antrenman sürüyor",
+      label: $t("Antrenman sürüyor"),
+      title: $t("{d} günü · {a}/{b} set", { d: S.cur.day, a: c.done, b: c.total }),
+      btns: html`<a class="btn primary block" href="#antrenman">${$t("Devam et")}</a>`,
+      short: $t("antrenman sürüyor"),
     });
   }
   const r = S.work[t],
@@ -96,11 +97,11 @@ function nowItems(t, nowM) {
     items.push({
       pri: nowM < 630 ? 1 : 2,
       kind: "work",
-      label: "Mesai",
-      title: "İşe vardın mı?",
-      sub: "Giriş saatini şimdi kaydet; çıkış saatini uygulama hesaplar.",
-      btns: html`<div class="btns"><button class="btn primary" data-a="workIn">Giriş yap</button><button class="btn" data-a="workEdit" data-date="${t}">Saati gir</button></div>`,
-      short: "mesai girişi",
+      label: $t("Mesai"),
+      title: $t("İşe vardın mı?"),
+      sub: $t("Giriş saatini şimdi kaydet; çıkış saatini uygulama hesaplar."),
+      btns: html`<div class="btns"><button class="btn primary" data-a="workIn">${$t("Giriş yap")}</button><button class="btn" data-a="workEdit" data-date="${t}">${$t("Saati gir")}</button></div>`,
+      short: $t("mesai girişi"),
     });
   if (L.on("mesai") && r && r.in && !r.out && !r.off) {
     const ex = toMin(r.in) + (r.target || ws.dayMin);
@@ -108,11 +109,11 @@ function nowItems(t, nowM) {
       items.push({
         pri: 1,
         kind: "work",
-        label: "Mesai",
-        title: "Çıkış saatin geldi",
-        sub: `Giriş ${r.in} · en erken çıkış ${fromMin(ex)}`,
-        btns: html`<button class="btn primary block" data-a="workOut">Çıkış yap</button>`,
-        short: "mesai çıkışı",
+        label: $t("Mesai"),
+        title: $t("Çıkış saatin geldi"),
+        sub: $t("Giriş {in} · en erken çıkış {out}", { in: r.in, out: fromMin(ex) }),
+        btns: html`<button class="btn primary block" data-a="workOut">${$t("Çıkış yap")}</button>`,
+        short: $t("mesai çıkışı"),
       });
   }
   if (N.activePlan(t)) {
@@ -120,7 +121,7 @@ function nowItems(t, nowM) {
     if (m) {
       const st = N.shiftedTimes(t)[m.id],
         dt = toMin(st.shown) - nowM;
-      const when = dt > 0 ? fhm(dt) + " sonra" : dt > -60 ? "Şimdi" : "Saati geçti; yediysen işaretle";
+      const when = dt > 0 ? $t("{d} sonra", { d: fhm(dt) }) : dt > -60 ? $t("Şimdi") : $t("Saati geçti; yediysen işaretle");
       const late = N.overdueMeals(t, nowM).filter((x) => x.id !== m.id);
       items.push({
         pri: dt <= 45 ? 1 : 5,
@@ -129,10 +130,10 @@ function nowItems(t, nowM) {
         title: `${N.mealName(m)} · ${st.shown}`,
         sub:
           m.options.map((o) => o.label).join(" / ") +
-          (late.length ? ` · ${late.map((x) => N.mealName(x)).join(", ")} işaretlenmedi` : ""),
+          (late.length ? " · " + $t("{list} işaretlenmedi", { list: late.map((x) => N.mealName(x)).join(", ") }) : ""),
         btns: html`<div class="btns">
-          <button class="btn primary" data-a="mealQuick" data-date="${t}" data-id="${m.id}" data-s="ate">Plana uygun</button>
-          <button class="btn" data-a="mealOpen" data-date="${t}" data-id="${m.id}">Diğer</button>
+          <button class="btn primary" data-a="mealQuick" data-date="${t}" data-id="${m.id}" data-s="ate">${$t("Plana uygun")}</button>
+          <button class="btn" data-a="mealOpen" data-date="${t}" data-id="${m.id}">${$t("Diğer")}</button>
         </div>`,
         short: st.shown + " " + N.mealName(m),
       });
@@ -147,14 +148,14 @@ function nowItems(t, nowM) {
       items.push({
         pri: 2,
         kind: "water",
-        label: "Su",
+        label: $t("Su"),
         title: `${n2(w)} / ${n1(tg)} L`,
-        sub: `Bu saate kadar yaklaşık ${n2(due)} L hedefleniyor.`,
+        sub: $t("Bu saate kadar yaklaşık {v} L hedefleniyor.", { v: n2(due) }),
         btns: html`<div class="btns">
-          <button class="btn primary" data-a="water" data-v="0.5">+0,5 L</button>
-          <button class="btn" data-a="water" data-v="0.25">+0,25 L</button>
+          <button class="btn primary" data-a="water" data-v="0.5">+${n2(0.5)} L</button>
+          <button class="btn" data-a="water" data-v="0.25">+${n2(0.25)} L</button>
         </div>`,
-        short: `su ${n2(w)}/${n1(tg)} L`,
+        short: $t("su {w}/{tg} L", { w: n2(w), tg: n1(tg) }),
       });
   }
   if (p && !S.cur) {
@@ -165,11 +166,11 @@ function nowItems(t, nowM) {
         items.push({
           pri: T.isFlex(p) ? 4 : 3,
           kind: "train",
-          label: "Antrenman",
-          title: `${T.nextDay()} günü`,
-          sub: T.isFlex(p) ? `Bu hafta ${T.weekDone(t)}/${T.perWeek(p)}. Bugün gidersen sıradaki bu.` : "Bugün antrenman günü.",
-          btns: html`<a class="btn primary block" href="#antrenman">Antrenmana git</a>`,
-          short: "antrenman " + T.nextDay(),
+          label: $t("Antrenman"),
+          title: $t("{d} günü", { d: T.nextDay() }),
+          sub: T.isFlex(p) ? $t("Bu hafta {a}/{b}. Bugün gidersen sıradaki bu.", { a: T.weekDone(t), b: T.perWeek(p) }) : $t("Bugün antrenman günü."),
+          btns: html`<a class="btn primary block" href="#antrenman">${$t("Antrenmana git")}</a>`,
+          short: $t("antrenman {d}", { d: T.nextDay() }),
         });
     }
   }
@@ -181,27 +182,27 @@ function nowItems(t, nowM) {
 function dialCenter(t, nowM, ms) {
   if (S.cur) {
     const c = T.setCounts(S.cur);
-    return html`<span class="dc-label">Antrenman</span><span class="dc-big num">${c.done}/${c.total}</span><span class="dc-sub">set tamamlandı</span>`;
+    return html`<span class="dc-label">${$t("Antrenman")}</span><span class="dc-big num">${c.done}/${c.total}</span><span class="dc-sub">${$t("set tamamlandı")}</span>`;
   }
   const next = ms.find((x) => x.state === "next");
   if (next) {
     const dt = next.min - nowM;
-    const when = dt > 0 ? fhm(dt) + " sonra" : dt > -60 ? "şimdi" : "saati geçti";
+    const when = dt > 0 ? $t("{d} sonra", { d: fhm(dt) }) : dt > -60 ? $t("şimdi") : $t("saati geçti");
     return html`<span class="dc-label">${N.mealName(next.meal)}</span><span class="dc-big num">${next.shown}</span><span class="dc-sub">${when}</span>`;
   }
   const x = N.intakeOf(t);
-  return html`<span class="dc-label">Su</span><span class="dc-big num"><span data-tick="${x.water || 0}" data-fmt="n2">${n2(x.water || 0)}</span><small> L</small></span><span class="dc-sub">hedef ${n1(N.waterTarget(t))} L</span>`;
+  return html`<span class="dc-label">${$t("Su")}</span><span class="dc-big num"><span data-tick="${x.water || 0}" data-fmt="n2">${n2(x.water || 0)}</span><small> L</small></span><span class="dc-sub">${$t("hedef {v} L", { v: n1(N.waterTarget(t)) })}</span>`;
 }
 
 function legend(t, m) {
   const out = [];
   const sl = S.sleep[t];
-  if (sl && sl.min) out.push(html`<span><i class="dot sleep"></i>Uyku ${fhm(sl.min)}</span>`);
-  if (m.train && m.train.from != null) out.push(html`<span><i class="dot ink"></i>Antrenman</span>`);
-  if (m.work && m.work.from != null) out.push(html`<span><i class="dot work"></i>Mesai ${fromMin(m.work.from)}${S.work[t].out ? "–" + S.work[t].out : "→"}</span>`);
+  if (sl && sl.min) out.push(html`<span><i class="dot sleep"></i>${$t("Uyku {d}", { d: fhm(sl.min) })}</span>`);
+  if (m.train && m.train.from != null) out.push(html`<span><i class="dot ink"></i>${$t("Antrenman")}</span>`);
+  if (m.work && m.work.from != null) out.push(html`<span><i class="dot work"></i>${$t("Mesai")} ${fromMin(m.work.from)}${S.work[t].out ? "–" + S.work[t].out : "→"}</span>`);
   const pr = N.mealProgress(t);
-  if (pr.total) out.push(html`<span><i class="dot accent"></i>Öğün ${pr.marked}/${pr.total}</span>`);
-  out.push(html`<span><i class="dot water"></i>Su ${n2(N.intakeOf(t).water || 0)} L</span>`);
+  if (pr.total) out.push(html`<span><i class="dot accent"></i>${$t("Öğün {a}/{b}", { a: pr.marked, b: pr.total })}</span>`);
+  out.push(html`<span><i class="dot water"></i>${$t("Su {v} L", { v: n2(N.intakeOf(t).water || 0) })}</span>`);
   return html`<div class="legend dial-legend">${out}</div>`;
 }
 
@@ -211,9 +212,9 @@ function nowCard(items, t) {
   if (!P) {
     const pr = N.mealProgress(t);
     return html`<div class="card now-card is-calm" data-key="now">
-      <div class="card-label">Şimdi</div>
-      <div class="card-title">Bekleyen bir şey yok</div>
-      <div class="card-sub">${pr.total ? `Öğünler ${pr.marked}/${pr.total} işaretli · ` : ""}su ${n2(N.intakeOf(t).water || 0)} L</div>
+      <div class="card-label">${$t("Şimdi")}</div>
+      <div class="card-title">${$t("Bekleyen bir şey yok")}</div>
+      <div class="card-sub">${pr.total ? $t("Öğünler {a}/{b} işaretli", { a: pr.marked, b: pr.total }) + " · " : ""}${$t("su {v} L", { v: n2(N.intakeOf(t).water || 0) })}</div>
     </div>`;
   }
   return html`<div class="card now-card" data-key="now" data-kind="${P.kind}">
@@ -221,22 +222,22 @@ function nowCard(items, t) {
     <div class="now-title">${P.title}</div>
     ${P.sub ? html`<div class="card-sub">${P.sub}</div>` : ""}
     <div class="mt16">${P.btns}</div>
-    ${rest.length ? html`<div class="now-next">Sonra: ${rest.map((x) => x.short).join(" · ")}</div>` : ""}
+    ${rest.length ? html`<div class="now-next">${$t("Sonra:")} ${rest.map((x) => x.short).join(" · ")}</div>` : ""}
   </div>`;
 }
 
-const STATE_TXT = { ok: "", off: "Plan dışı", skip: "Atlandı", next: "", due: "", late: "İşaretlenmedi" };
+const STATE_TXT = { ok: "", off: $tk("Plan dışı"), skip: $tk("Atlandı"), next: "", due: "", late: $tk("İşaretlenmedi") };
 
 function mealsBlock(t, ms, nowM) {
   if (!ms.length)
     return section(
-      "Öğünler",
-      html`<div class="card"><p class="muted">Aktif bir beslenme planı yok. Diyetisyeninin listesini Beslenme'den öğün öğün girebilirsin.</p>
-        <button type="button" class="btn sm mt12" data-a="planEdit">${icon("plus", 16)}Plan oluştur</button></div>`
+      $t("Öğünler"),
+      html`<div class="card"><p class="muted">${$t("Aktif bir beslenme planı yok. Diyetisyeninin listesini Beslenme'den öğün öğün girebilirsin.")}</p>
+        <button type="button" class="btn sm mt12" data-a="planEdit">${icon("plus", 16)}${$t("Plan oluştur")}</button></div>`
     );
   const rows = ms.map((x) => {
     const e = x.entry;
-    const status = e ? N.STATUS[e.status].label : STATE_TXT[x.state];
+    const status = e ? N.STATUS[e.status].label : $t(STATE_TXT[x.state]);
     const canQuick = !e && x.min <= nowM + 90;
     return html`<div class="meal-row is-${x.state}" data-key="mr-${x.id}">
       <button type="button" class="meal-row-main" data-a="mealOpen" data-date="${t}" data-id="${x.id}">
@@ -252,9 +253,9 @@ function mealsBlock(t, ms, nowM) {
   });
   const pr = N.mealProgress(t);
   return section(
-    "Öğünler",
+    $t("Öğünler"),
     html`<div class="card meals-card">${rows}</div>`,
-    { link: html`<a class="section-link" href="#beslenme">${pr.marked}/${pr.total} · Tümü</a>` }
+    { link: html`<a class="section-link" href="#beslenme">${pr.marked}/${pr.total} · ${$t("Tümü")}</a>` }
   );
 }
 
@@ -263,18 +264,18 @@ function drinksBlock(t) {
     w = x.water || 0,
     tg = N.waterTarget(t);
   const pct = Math.min(1, w / tg);
-  const std = N.DRINKS.map(([k, l]) => ({ k, l, n: x[k] || 0 }));
+  const std = N.DRINKS.map(([k, l]) => ({ k, l: $t(l), n: x[k] || 0 }));
   const cus = N.customDrinks().map((n) => ({ o: n, l: n, n: (x.other || {})[n] || 0 }));
   return section(
-    "İçecekler",
+    $t("İçecekler"),
     html`<div class="card water-card">
       <div class="spread">
-        <button type="button" class="water-num" data-a="drinkSheet" aria-label="Su miktarını düzelt">
+        <button type="button" class="water-num" data-a="drinkSheet" aria-label="${$t("Su miktarını düzelt")}">
           <span class="metric lg num" data-tick="${w}" data-fmt="n2">${n2(w)}</span><span class="water-of">/ ${n1(tg)} L</span>
         </button>
         <div class="row">
-          <button type="button" class="btn sm" data-a="water" data-v="0.25">+0,25</button>
-          <button type="button" class="btn sm primary" data-a="water" data-v="0.5">+0,5 L</button>
+          <button type="button" class="btn sm" data-a="water" data-v="0.25">+${n2(0.25)}</button>
+          <button type="button" class="btn sm primary" data-a="water" data-v="0.5">+${n2(0.5)} L</button>
         </div>
       </div>
       <div class="bar water mt12"><i style="transform:scaleX(${Math.round(pct * 1000) / 1000})"></i></div>
@@ -285,9 +286,9 @@ function drinksBlock(t) {
         ${cus.map(
           (d) => html`<button type="button" class="chip" data-a="drink" data-o="${d.o}" data-key="do-${d.o}">${d.l}${d.n ? html`<span class="count">${d.n}</span>` : ""}</button>`
         )}
-        <button type="button" class="chip" data-a="drinkSheet">${icon("plus", 16)}Diğer</button>
+        <button type="button" class="chip" data-a="drinkSheet">${icon("plus", 16)}${$t("Diğer")}</button>
       </div>
-      ${x.lastCoffee ? html`<p class="note mt12">Son kahve ${x.lastCoffee}</p>` : ""}
+      ${x.lastCoffee ? html`<p class="note mt12">${$t("Son kahve {t}", { t: x.lastCoffee })}</p>` : ""}
     </div>`
   );
 }
@@ -302,7 +303,7 @@ function dayRows(t, nowM) {
         href: "#takvim",
         icon: icon("cal", 20),
         title: e.title,
-        sub: [e.time, e.away ? "şehir dışı" : "", e.noWork ? "mesai yok" : "", e.noTrain ? "antrenman yok" : ""].filter(Boolean).join(" · ") || "Bugün",
+        sub: [e.time, e.away ? $t("şehir dışı") : "", e.noWork ? $t("mesai yok") : "", e.noTrain ? $t("antrenman yok") : ""].filter(Boolean).join(" · ") || $t("Bugün"),
         end: icon("chevR", 18),
       })
     )
@@ -318,8 +319,8 @@ function dayRows(t, nowM) {
           href: "#antrenman",
           icon: icon("train", 20),
           title: `Antrenman ${done.day} tamam`,
-          sub: [T.loggedSets(done) + " set", T.wMin(done) ? T.wMin(done) + " dk" : "", done.treadmill ? "bant " + done.treadmill.min + " dk" : ""].filter(Boolean).join(" · "),
-          end: badge("Bitti", "good"),
+          sub: [T.loggedSets(done) + " set", T.wMin(done) ? $t("{m} dk", { m: T.wMin(done) }) : "", done.treadmill ? $t("bant {m} dk", { m: done.treadmill.min }) : ""].filter(Boolean).join(" · "),
+          end: badge($t("Bitti"), "good"),
         })
       );
     else if (!S.cur) {
@@ -330,18 +331,18 @@ function dayRows(t, nowM) {
           key: "tr",
           href: "#antrenman",
           icon: icon("train", 20),
-          title: due ? `Bugün antrenman: ${T.nextDay()} günü` : "Sıradaki antrenman",
+          title: due ? $t("Bugün antrenman: {d} günü", { d: T.nextDay() }) : $t("Sıradaki antrenman"),
           sub: due
             ? T.isFlex(p)
-              ? `Bu hafta ${T.weekDone(t)}/${T.perWeek(p)}`
-              : "Programdaki gün"
+              ? $t("Bu hafta {a}/{b}", { a: T.weekDone(t), b: T.perWeek(p) })
+              : $t("Programdaki gün")
             : calFlag(t, "noTrain")
-              ? "Bugün antrenman yok · " + calName(t, "noTrain")
+              ? $t("Bugün antrenman yok") + " · " + calName(t, "noTrain")
               : up
-                ? `${TR_DAY[pd(up.date).getDay()]} · ${up.day} günü`
+                ? `${TR_DAY[pd(up.date).getDay()]} · ${$t("{d} günü", { d: up.day })}`
                 : T.isFlex(p)
-                  ? `Bu hafta ${T.weekDone(t)}/${T.perWeek(p)} · ${T.nextDay()} günü sırada`
-                  : `${T.nextDay()} günü sırada`,
+                  ? $t("Bu hafta {a}/{b}", { a: T.weekDone(t), b: T.perWeek(p) }) + " · " + $t("{d} günü sırada", { d: T.nextDay() })
+                  : $t("{d} günü sırada", { d: T.nextDay() }),
           end: icon("chevR", 18),
         })
       );
@@ -356,9 +357,9 @@ function dayRows(t, nowM) {
         a: "sleepSheet",
         data: { date: t },
         icon: icon("moon", 20),
-        title: sl ? `Uyku ${fhm(sl.min)}` : "Dün gece nasıl uyudun?",
-        sub: sl ? `${sl.bed} → ${sl.wake}${sl.feel ? " · " + L.FEEL[sl.feel] : ""}` : "Yatış ve kalkış saatini kaydet",
-        end: sl ? icon("chevR", 18) : html`<span class="btn sm">Kaydet</span>`,
+        title: sl ? $t("Uyku {d}", { d: fhm(sl.min) }) : $t("Dün gece nasıl uyudun?"),
+        sub: sl ? `${sl.bed} → ${sl.wake}${sl.feel ? " · " + $t(L.FEEL[sl.feel]) : ""}` : $t("Yatış ve kalkış saatini kaydet"),
+        end: sl ? icon("chevR", 18) : html`<span class="btn sm">${$t("Kaydet")}</span>`,
       })
     );
   }
@@ -370,26 +371,26 @@ function dayRows(t, nowM) {
     if (r || (g >= 1 && g <= 5)) {
       let title, sub, end;
       if (!r && calFlag(t, "noWork")) {
-        title = "Bugün izinli";
+        title = $t("Bugün izinli");
         sub = calName(t, "noWork");
         end = icon("chevR", 18);
       } else if (!r) {
-        title = "Mesai";
-        sub = ws.clsDays.includes(g) ? `Ders günü · hedef çıkış ${ws.clsOut}` : "Henüz giriş yok";
-        end = html`<span class="btn sm" data-a="workIn">Giriş</span>`;
+        title = $t("Mesai");
+        sub = ws.clsDays.includes(g) ? $t("Ders günü · hedef çıkış {t}", { t: ws.clsOut }) : $t("Henüz giriş yok");
+        end = html`<span class="btn sm" data-a="workIn">${$t("Giriş")}</span>`;
       } else if (r.off) {
-        title = "İzinli / tatil";
-        sub = "Mesai sayılmıyor";
+        title = $t("İzinli / tatil");
+        sub = $t("Mesai sayılmıyor");
         end = icon("chevR", 18);
       } else if (!r.out) {
         const el = Math.max(0, nowM - toMin(r.in)),
           need = toMin(r.in) + (r.target || ws.dayMin);
-        title = `Mesai · ${fhm(el)}`;
-        sub = `Giriş ${r.in} · en erken çıkış ${fromMin(need)}`;
-        end = html`<span class="btn sm" data-a="workOut">Çıkış</span>`;
+        title = $t("Mesai") + " · " + fhm(el);
+        sub = $t("Giriş {in} · en erken çıkış {out}", { in: r.in, out: fromMin(need) });
+        end = html`<span class="btn sm" data-a="workOut">${$t("Çıkış")}</span>`;
       } else {
         const f = L.wDiffFull(r);
-        title = `Mesai ${r.in}–${r.out}`;
+        title = $t("Mesai") + ` ${r.in}–${r.out}`;
         sub = `${fhm(L.wWorked(r))} · ${L.fbal(f)}`;
         end = icon("chevR", 18);
       }
@@ -406,8 +407,8 @@ function dayRows(t, nowM) {
           key: "tk",
           href: "#is",
           icon: icon("task", 20),
-          title: open.length ? `${open.length} iş bekliyor` : "Bugünün işleri bitti",
-          sub: open.length ? open.slice(0, 2).map((x) => x.title).join(" · ") : `${done.length} iş tamamlandı`,
+          title: open.length ? $t("{n} iş bekliyor", { n: open.length }) : $t("Bugünün işleri bitti"),
+          sub: open.length ? open.slice(0, 2).map((x) => x.title).join(" · ") : $t("{n} iş tamamlandı", { n: done.length }),
           end: icon("chevR", 18),
         })
       );
@@ -422,7 +423,7 @@ function dayRows(t, nowM) {
             key: "mt-" + m.id,
             href: "#sosyal",
             icon: icon("people", 20),
-            title: m.title || "Buluşma",
+            title: m.title || $t("Buluşma"),
             sub: [m.time, L.meetWho(m), m.place].filter(Boolean).join(" · "),
             end: icon("chevR", 18),
           })
@@ -430,7 +431,7 @@ function dayRows(t, nowM) {
       );
   }
   if (!rows.length) return "";
-  return section("Günün geri kalanı", html`<div class="card"><div class="list">${rows}</div></div>`);
+  return section($t("Günün geri kalanı"), html`<div class="card"><div class="list">${rows}</div></div>`);
 }
 
 function weekBlock(t) {
@@ -458,15 +459,15 @@ function weekBlock(t) {
   const wo = T.weekDone(t);
   const p = T.activeProgram();
   return section(
-    "Bu hafta",
+    $t("Bu hafta"),
     html`<div class="card">
       <div class="week">${cols}</div>
       <div class="legend mt12">
-        <span><i class="dot accent"></i>Öğünlerin çoğu planda</span>
-        <span><i class="dot water"></i>Su hedefi</span>
-        <span><i class="dot ink"></i>Antrenman</span>
+        <span><i class="dot accent"></i>${$t("Öğünlerin çoğu planda")}</span>
+        <span><i class="dot water"></i>${$t("Su hedefi")}</span>
+        <span><i class="dot ink"></i>${$t("Antrenman")}</span>
       </div>
-      <p class="note mt12">${ws.meal}/${ws.n} gün öğün kaydı · ${ws.water} gün su hedefi · ${wo}${p ? "/" + T.perWeek(p) : ""} antrenman. Seri yok, sıfırlanan bir şey yok: her gün yeni bir gün.</p>
+      <p class="note mt12">${$t("{a}/{n} gün öğün kaydı · {w} gün su hedefi · {wo} antrenman.", { a: ws.meal, n: ws.n, w: ws.water, wo: wo + (p ? "/" + T.perWeek(p) : "") })} ${$t("Seri yok, sıfırlanan bir şey yok: her gün yeni bir gün.")}</p>
     </div>`
   );
 }
@@ -480,11 +481,11 @@ function notifInvite() {
   const later = lsGet("nnd-notif-later", "");
   if (later && diffDays(later, today()) < 7) return "";
   return html`<div class="card mt24" data-key="notif-invite">
-    <div class="card-label">Bildirimler</div>
-    <p class="mt8">Öğünden 30 dakika önce ve su gerisinde kalınca telefonuna haber vereyim mi? İnternet gerekmez.</p>
+    <div class="card-label">${$t("Bildirimler")}</div>
+    <p class="mt8">${$t("Öğünden 30 dakika önce ve su gerisinde kalınca telefonuna haber vereyim mi? İnternet gerekmez.")}</p>
     <div class="btns mt16">
-      <button type="button" class="btn primary" data-a="phoneNotif">İzin ver</button>
-      <button type="button" class="btn ghost" data-a="notifLater">Şimdi değil</button>
+      <button type="button" class="btn primary" data-a="phoneNotif">${$t("İzin ver")}</button>
+      <button type="button" class="btn ghost" data-a="notifLater">${$t("Şimdi değil")}</button>
     </div>
   </div>`;
 }
@@ -494,10 +495,10 @@ function lapseBlock() {
   if (!x) return "";
   return html`<div class="card mt24" data-key="lapse">
     <div class="card-label">${L.modName(x.k)}</div>
-    <p class="mt8">Son kayıt ${x.gap} gün önce. Kullanmıyorsan bu alanı gizleyebilirsin; Ayarlar'dan açınca kayıtların olduğu gibi geri gelir.</p>
+    <p class="mt8">${$t("Son kayıt {n} gün önce. Kullanmıyorsan bu alanı gizleyebilirsin; Ayarlar'dan açınca kayıtların olduğu gibi geri gelir.", { n: x.gap })}</p>
     <div class="btns mt16">
-      <button class="btn" data-a="lapseHide" data-k="${x.k}">Gizle</button>
-      <button class="btn ghost" data-a="lapseKeep" data-k="${x.k}">Kalsın</button>
+      <button class="btn" data-a="lapseHide" data-k="${x.k}">${$t("Gizle")}</button>
+      <button class="btn ghost" data-a="lapseKeep" data-k="${x.k}">${$t("Kalsın")}</button>
     </div>
   </div>`;
 }
@@ -505,7 +506,7 @@ function lapseBlock() {
 function skeleton() {
   return html`<div class="screen today is-loading">
     ${head({ kicker: TR_DAY[pd(today()).getDay()] + ", " + fdLong(today()), title: greeting() })}
-    <div class="dial-wrap">${dial({ now: nowMin(), meals: [], water: 0 })}<div class="dial-center"><span class="dc-label">Yükleniyor</span></div></div>
+    <div class="dial-wrap">${dial({ now: nowMin(), meals: [], water: 0 })}<div class="dial-center"><span class="dc-label">${$t("Yükleniyor")}</span></div></div>
     <div class="card skel mt24"></div>
     <div class="card skel mt12"></div>
   </div>`;
@@ -521,17 +522,18 @@ function isFresh() {
 function welcome() {
   const F = S.ui.forms.welcome || (S.ui.forms.welcome = { name: "" });
   return html`<div class="screen today">
-    ${head({ kicker: "Nomnomdeniro", title: "Hoş geldin" })}
+    ${head({ kicker: $t("Nomnomdeniro"), title: $t("Hoş geldin") })}
     <div class="card welcome-card">
-      <p>Beslenme planını, antrenmanını, kilonu, suyunu ve uykunu tek yerde takip et. ${IS_ANDROID ? "Uygulama internetsiz çalışır; kayıtların yalnızca bu telefonda durur." : "Kayıtların claude.ai'daki kendi veritabanında durur."}</p>
-      <div class="field mt16"><label>Adın (isteğe bağlı)</label><input class="input" maxlength="30" autocomplete="given-name" placeholder="Selamlarken kullanılır" value="${F.name}" data-in="welcomeName" /></div>
-      <button type="button" class="btn primary block mt16" data-a="welcomeExample">Örnek verilerle başla</button>
-      <p class="note mt8">Örnek bir beslenme planı ve başlangıç seviyesinde bir A/B programı eklenir. İkisi de yalnızca denemek içindir; kendi planınla değiştir.</p>
-      <button type="button" class="btn block mt16" data-a="welcomeSkip">Boş başla</button>
-      <div class="card-label mt24">Kayıtların var mı?</div>
+      <div class="mb16">${seg([["tr", "Türkçe"], ["en", "English"]], getLang(), "langSet")}</div>
+      <p>${$t("Beslenme planını, antrenmanını, kilonu, suyunu ve uykunu tek yerde takip et.")} ${IS_ANDROID ? $t("Uygulama internetsiz çalışır; kayıtların yalnızca bu telefonda durur.") : $t("Kayıtların claude.ai'daki kendi veritabanında durur.")}</p>
+      <div class="field mt16"><label>${$t("Adın (isteğe bağlı)")}</label><input class="input" maxlength="30" autocomplete="given-name" placeholder="${$t("Selamlarken kullanılır")}" value="${F.name}" data-in="welcomeName" /></div>
+      <button type="button" class="btn primary block mt16" data-a="welcomeExample">${$t("Örnek verilerle başla")}</button>
+      <p class="note mt8">${$t("Örnek bir beslenme planı ve başlangıç seviyesinde bir A/B programı eklenir. İkisi de yalnızca denemek içindir; kendi planınla değiştir.")}</p>
+      <button type="button" class="btn block mt16" data-a="welcomeSkip">${$t("Boş başla")}</button>
+      <div class="card-label mt24">${$t("Kayıtların var mı?")}</div>
       <div class="btns mt8">
-        <label class="btn ghost file-btn">${icon("download", 18)}Yedek dosyası seç<input type="file" accept=".json,application/json,text/plain" data-ch="importFile" /></label>
-        <button type="button" class="btn ghost" data-a="importPaste">Kod yapıştır</button>
+        <label class="btn ghost file-btn">${icon("download", 18)}${$t("Yedek dosyası seç")}<input type="file" accept=".json,application/json,text/plain" data-ch="importFile" /></label>
+        <button type="button" class="btn ghost" data-a="importPaste">${$t("Kod yapıştır")}</button>
       </div>
     </div>
   </div>`;
@@ -545,8 +547,8 @@ function finishWelcome() {
 
 function noDb() {
   return html`<div class="screen">
-    ${head({ title: "Nomnomdeniro" })}
-    <div class="card"><p>Kayıtlara ulaşılamadı. Bu sayfa claude.ai içinde, kendi hesabınla açıldığında verilerini gösterir.</p></div>
+    ${head({ title: $t("Nomnomdeniro") })}
+    <div class="card"><p>${$t("Kayıtlara ulaşılamadı. Bu sayfa claude.ai içinde, kendi hesabınla açıldığında verilerini gösterir.")}</p></div>
   </div>`;
 }
 
@@ -565,7 +567,7 @@ function view() {
     ${head({
       kicker: TR_DAY[pd(t).getDay()] + ", " + fdLong(t),
       title: greeting() + (name ? ", " + name : ""),
-      action: html`<a class="icon-btn" href="#ayarlar" aria-label="Ayarlar">${icon("settings", 22)}</a>`,
+      action: html`<a class="icon-btn" href="#ayarlar" aria-label="${$t("Ayarlar")}">${icon("settings", 22)}</a>`,
     })}
     <div class="dial-wrap" data-key="dial">
       ${dial(m)}
@@ -598,17 +600,17 @@ registerActions({
     if (el.dataset.k) {
       N.addDrink(t, el.dataset.k, 1);
       const n = N.intakeOf(t)[el.dataset.k];
-      toast(`${N.drinkLabel(el.dataset.k)} · bugün ${n}`, { undo: () => N.addDrink(t, el.dataset.k, -1) });
+      toast(`${N.drinkLabel(el.dataset.k)} · ${$t("bugün {n}", { n })}`, { undo: () => N.addDrink(t, el.dataset.k, -1) });
     } else if (el.dataset.o) {
       N.addOther(t, el.dataset.o, 1);
       const n = (N.intakeOf(t).other || {})[el.dataset.o];
-      toast(`${el.dataset.o} · bugün ${n}`, { undo: () => N.addOther(t, el.dataset.o, -1) });
+      toast(`${el.dataset.o} · ${$t("bugün {n}", { n })}`, { undo: () => N.addOther(t, el.dataset.o, -1) });
     }
     haptic(8);
   },
   lapseHide(el) {
     L.setMod(el.dataset.k, false);
-    toast(L.modName(el.dataset.k) + " gizlendi. Ayarlar'dan yeniden açabilirsin.", { undo: () => L.setMod(el.dataset.k, true) });
+    toast($t("{x} gizlendi. Ayarlar'dan yeniden açabilirsin.", { x: L.modName(el.dataset.k) }), { undo: () => L.setMod(el.dataset.k, true) });
   },
   lapseKeep(el) {
     L.lapseKeep(el.dataset.k);
@@ -623,7 +625,7 @@ registerActions({
   welcomeExample() {
     loadExamples();
     finishWelcome();
-    toast("Örnek plan ve program eklendi. Beslenme ve Antrenman'dan düzenleyebilirsin.");
+    toast($t("Örnek plan ve program eklendi. Beslenme ve Antrenman'dan düzenleyebilirsin."));
   },
 });
 

@@ -1075,3 +1075,6 @@ textarea.mono {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 13px;
 }
+.mb16 {
+  margin-bottom: 16px;
+}

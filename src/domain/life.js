@@ -5,6 +5,7 @@ import { writeDoc, delDoc, saveSettings } from "../core/db.js";
 import { clone, today, addDays, diffDays, pd, toMin, nowHM, mondayOf, ymd, fhm, RE_DATE, num } from "../core/time.js";
 import { calFlag } from "./calendar.js";
 import { IS_ANDROID } from "../platform/target.js";
+import { $t, $tk } from "../core/i18n.js";
 
 const strip = (o) => {
   const d = clone(o);
@@ -15,12 +16,12 @@ const strip = (o) => {
 /* ---------- modules ---------- */
 
 export const MODS = [
-  ["mesai", "Mesai", "Giriş-çıkış ve saat dengesi"],
-  ["gorevler", "İş görevleri", "Bugünün işleri, projeler, öğrenilecekler"],
-  ["uyku", "Uyku", "Yatış-kalkış ve uyku grafiği"],
-  ["sosyal", "Sosyal", "Buluşmalar, arkadaşlar ve fikirler"],
-  ["takvim", "Takvim", "Etkinlikler, seyahat ve izin dönemleri"],
-  ["asistan", "Asistan", "Soru sor, komutla kayıt, günün özeti"],
+  ["mesai", $tk("Mesai"), $tk("Giriş-çıkış ve saat dengesi")],
+  ["gorevler", $tk("İş görevleri"), $tk("Bugünün işleri, projeler, öğrenilecekler")],
+  ["uyku", $tk("Uyku"), $tk("Yatış-kalkış ve uyku grafiği")],
+  ["sosyal", $tk("Sosyal"), $tk("Buluşmalar, arkadaşlar ve fikirler")],
+  ["takvim", $tk("Takvim"), $tk("Etkinlikler, seyahat ve izin dönemleri")],
+  ["asistan", $tk("Asistan"), $tk("Soru sor, komutla kayıt, günün özeti")],
 ].filter((m) => !(IS_ANDROID && m[0] === "asistan")); // the offline app has no Claude
 export const on = (k) => {
   if (IS_ANDROID && k === "asistan") return false;
@@ -32,7 +33,7 @@ export function setMod(k, v) {
   m[k] = !!v;
   saveSettings({ modules: m });
 }
-export const modName = (k) => (MODS.find((m) => m[0] === k) || [k, k])[1];
+export const modName = (k) => $t((MODS.find((m) => m[0] === k) || [k, k])[1]);
 
 /** A module that has not been used for 7+ days (offer to hide it, at most once a month). */
 export function lapse() {
@@ -77,7 +78,7 @@ export function wset() {
   const w = S.settings.work || {};
   return { dayMin: w.dayMin || 540, clsDays: Array.isArray(w.clsDays) ? w.clsDays : [], clsOut: w.clsOut || "19:00" };
 }
-export const fbal = (m) => (m > 0 ? fhm(m) + " eksik" : m < 0 ? fhm(m) + " fazla" : "tam");
+export const fbal = (m) => (m > 0 ? $t("{d} eksik", { d: fhm(m) }) : m < 0 ? $t("{d} fazla", { d: fhm(m) }) : $t("tam"));
 export function wWorked(r) {
   if (!r || r.off || !r.in || !r.out) return null;
   const d = toMin(r.out) - toMin(r.in);
@@ -141,7 +142,7 @@ export function clockOut() {
     r = S.work[t];
   if (!r || !r.in) return null;
   const o = nowHM();
-  if (toMin(o) <= toMin(r.in)) return "Çıkış saati girişten sonra olmalı. Saati elle düzelt.";
+  if (toMin(o) <= toMin(r.in)) return $t("Çıkış saati girişten sonra olmalı. Saati elle düzelt.");
   const n = Object.assign({}, r, { out: o, updatedAt: new Date().toISOString() });
   delete n.id;
   S.work[t] = n;
@@ -167,13 +168,13 @@ export function workDraft(d) {
 }
 export function saveWorkDay(M) {
   const t = today();
-  if (!M.date || M.date > t) return "Bugün ya da daha eski bir tarih seç.";
+  if (!M.date || M.date > t) return $t("Bugün ya da daha eski bir tarih seç.");
   let r;
   if (M.off) r = { date: M.date, in: null, out: null, off: true, target: M.target, cls: false, clsOut: M.clsOut };
   else {
-    if (!M.in) return "Giriş saatini gir.";
-    if (!M.out && M.date !== t) return "Geçmiş bir gün için çıkış saatini de gir.";
-    if (M.out && toMin(M.out) <= toMin(M.in)) return "Çıkış saati girişten sonra olmalı.";
+    if (!M.in) return $t("Giriş saatini gir.");
+    if (!M.out && M.date !== t) return $t("Geçmiş bir gün için çıkış saatini de gir.");
+    if (M.out && toMin(M.out) <= toMin(M.in)) return $t("Çıkış saati girişten sonra olmalı.");
     r = { date: M.date, in: M.in, out: M.out || null, off: false, target: M.target, cls: !!M.cls, clsOut: M.clsOut || wset().clsOut };
   }
   r.updatedAt = new Date().toISOString();
@@ -197,14 +198,14 @@ export function restoreWorkDay(r) {
 }
 export function saveWorkSettings(hours, clsDays, clsOut) {
   const h = num(hours);
-  if (!h || h < 1 || h > 16) return "Günlük hedef 1 ile 16 saat arasında olmalı.";
+  if (!h || h < 1 || h > 16) return $t("Günlük hedef 1 ile 16 saat arasında olmalı.");
   saveSettings({ work: { dayMin: Math.round(h * 60), clsDays: clsDays.slice().sort((a, b) => a - b), clsOut: clsOut || "19:00" } });
   return null;
 }
 
 /* ---------- sleep ---------- */
 
-export const FEEL = { iyi: "Dinç", orta: "İdare eder", yorgun: "Yorgun" };
+export const FEEL = { iyi: $tk("Dinç"), orta: $tk("İdare eder"), yorgun: $tk("Yorgun") };
 export function durMin(bed, wake) {
   const b = toMin(bed),
     w = toMin(wake);
@@ -227,7 +228,7 @@ export function sleepDefaults(date) {
 /** Night ending on `date` (the morning). Returns an error or null. */
 export function saveSleep(D) {
   const m = durMin(D.bed, D.wake);
-  if (!D.date || D.date > today() || m == null) return "Tarih, yatış ve kalkış saatini gir.";
+  if (!D.date || D.date > today() || m == null) return $t("Tarih, yatış ve kalkış saatini gir.");
   const old = S.sleep[D.date] || {};
   const doc = {
     date: D.date,
@@ -296,16 +297,16 @@ export function neededPace() {
 }
 export function saveGoal(w, d) {
   const x = num(w);
-  if (!x || x < 30 || x > 250) return "Hedef kiloyu kg olarak yaz, örn. 75.";
-  if (!RE_DATE.test(d || "")) return "Hedef tarihini seç.";
+  if (!x || x < 30 || x > 250) return $t("Hedef kiloyu kg olarak yaz, örn. 75.");
+  if (!RE_DATE.test(d || "")) return $t("Hedef tarihini seç.");
   saveSettings({ goal: { w: Math.round(x * 10) / 10, d } });
   return null;
 }
 export function saveMeasurement(m) {
   const date = m.date;
-  if (!RE_DATE.test(date || "")) return "Tarih seç.";
+  if (!RE_DATE.test(date || "")) return $t("Tarih seç.");
   const w = num(m.weight);
-  if (!w || w < 30 || w > 250) return "Kiloyu kg olarak yaz.";
+  if (!w || w < 30 || w > 250) return $t("Kiloyu kg olarak yaz.");
   const old = S.measurements.find((x) => x.date === date) || {};
   const d = Object.assign({}, strip(old), { date, weight: Math.round(w * 10) / 10, source: old.source || "ben" });
   [
@@ -333,9 +334,9 @@ export function saveMeasurement(m) {
 
 export const wProjects = () => S.wprojects.filter((p) => !p.archived).sort((a, b) => (a.order || 0) - (b.order || 0));
 export function projName(id) {
-  if (!id) return "Ufak işler";
+  if (!id) return $t("Ufak işler");
   const p = S.wprojects.find((x) => x.id === id);
-  return p ? p.name : "Ufak işler";
+  return p ? p.name : $t("Ufak işler");
 }
 export function saveTask(x) {
   writeDoc("wtasks/" + x.id, strip(x));
@@ -430,11 +431,11 @@ export function meetDraft(m, idea) {
   };
 }
 export function saveMeet(M) {
-  if (!M.date) return "Tarih seç.";
+  if (!M.date) return $t("Tarih seç.");
   const old = S.meets.find((x) => x.id === M.id) || {},
     id = M.id || "m" + Date.now().toString(36);
   const d = {
-    title: String(M.title || "").trim().slice(0, 100) || "Buluşma",
+    title: String(M.title || "").trim().slice(0, 100) || $t("Buluşma"),
     date: M.date,
     time: M.time || "",
     place: String(M.place || "").trim().slice(0, 80),

@@ -8,8 +8,9 @@ import { icon } from "../ui/icons.js";
 import * as A from "../domain/assistant.js";
 import { on } from "../domain/life.js";
 import { onCapability } from "../core/db.js";
+import { $t } from "../core/i18n.js";
 
-const BACK = { href: "#daha", label: "Daha" };
+const BACK = { href: "#daha", get label() { return $t("Daha"); } };
 
 /** Minimal formatting for Claude's plain-text answers: **bold** and "- " bullets. */
 function fmt(t) {
@@ -39,7 +40,7 @@ function fmt(t) {
 function view() {
   const U = S.ui;
   if (!on("asistan"))
-    return html`<div class="screen">${head({ back: BACK, title: "Asistan" })}<div class="card"><p class="muted">Asistan kapalı. Ayarlar'dan açabilirsin.</p></div></div>`;
+    return html`<div class="screen">${head({ back: BACK, title: $t("Asistan") })}<div class="card"><p class="muted">${$t("Asistan kapalı. Ayarlar'dan açabilirsin.")}</p></div></div>`;
   const avail = S.sample !== null;
   const cmd = U.asstMode === "cmd" && S.sampleTools !== false;
   const msgs = S.chat || [];
@@ -47,15 +48,15 @@ function view() {
   return html`<div class="screen assistant">
     ${head({
       back: BACK,
-      title: "Asistan",
+      title: $t("Asistan"),
       action: html`<span class="row">
-        ${S.tts ? html`<button type="button" class="icon-btn ${U.ttsOn ? "filled" : ""}" data-a="asstTts" aria-pressed="${!!U.ttsOn}" aria-label="Cevapları sesli oku">${icon("speaker", 20)}</button>` : ""}
-        ${msgs.length ? html`<button type="button" class="icon-btn" data-a="asstClear" aria-label="Sohbeti temizle">${icon("trash", 20)}</button>` : ""}
+        ${S.tts ? html`<button type="button" class="icon-btn ${U.ttsOn ? "filled" : ""}" data-a="asstTts" aria-pressed="${!!U.ttsOn}" aria-label="${$t("Cevapları sesli oku")}">${icon("speaker", 20)}</button>` : ""}
+        ${msgs.length ? html`<button type="button" class="icon-btn" data-a="asstClear" aria-label="${$t("Sohbeti temizle")}">${icon("trash", 20)}</button>` : ""}
       </span>`,
     })}
-    ${S.sampleTools !== false ? seg([["ask", "Sor"], ["cmd", "Kaydet"]], cmd ? "cmd" : "ask", "asstMode") : ""}
-    <p class="note mt12">${cmd ? "Yaz ya da söyle: “0,5 litre su içtim”, “öğle yemeğini muadil yedim”. Uygun kaydı kendisi girer." : "Kayıtların hakkında sor. Diyet planını değiştirmez; tıbbi konularda doktora yönlendirir."}</p>
-    ${!avail ? html`<div class="card mt16"><p class="muted">Bu görünümde Claude'a bağlanılamıyor. Uygulamayı claude.ai içinde açınca çalışır.</p></div>` : ""}
+    ${S.sampleTools !== false ? seg([["ask", $t("Sor")], ["cmd", $t("Kaydet")]], cmd ? "cmd" : "ask", "asstMode") : ""}
+    <p class="note mt12">${cmd ? $t("Yaz ya da söyle: “0,5 litre su içtim”, “öğle yemeğini muadil yedim”. Uygun kaydı kendisi girer.") : $t("Kayıtların hakkında sor. Diyet planını değiştirmez; tıbbi konularda doktora yönlendirir.")}</p>
+    ${!avail ? html`<div class="card mt16"><p class="muted">${$t("Bu görünümde Claude'a bağlanılamıyor. Uygulamayı claude.ai içinde açınca çalışır.")}</p></div>` : ""}
     <div class="chat mt16" id="chatlog">
       ${msgs.map(
         (m, i) => html`<div class="msg ${m.role === "u" ? "is-u" : "is-a"}" data-key="m${i}-${m.at || ""}">${m.role === "u" ? html`<p>${m.text}</p>` : fmt(m.text)}</div>`
@@ -65,19 +66,19 @@ function view() {
     ${U.chatErr ? html`<p class="error mt12">${U.chatErr}</p>` : ""}
     ${!msgs.length && avail
       ? html`<div class="chips mt16">
-          <button type="button" class="chip" data-a="asstAsk" data-q="${A.BRIEF_Q}">${icon("spark", 16)}Günün özeti</button>
-          ${qs.map((q) => html`<button type="button" class="chip" data-a="asstAsk" data-q="${q}">${q}</button>`)}
+          <button type="button" class="chip" data-a="asstAsk" data-q="${A.BRIEF_Q}">${icon("spark", 16)}${$t("Günün özeti")}</button>
+          ${qs.map((q) => html`<button type="button" class="chip" data-a="asstAsk" data-q="${$t(q)}">${$t(q)}</button>`)}
         </div>`
       : ""}
     ${avail
       ? html`<div class="composer">
           ${U.dictPartial ? html`<p class="note">${U.dictPartial}…</p>` : ""}
           <div class="composer-row">
-            <textarea class="input" rows="1" placeholder="${cmd ? "Ne kaydedeyim?" : "Bir şey sor…"}" data-in="asstDraft" data-enter="asstSend">${U.chatDraft || ""}</textarea>
-            ${S.dict ? html`<button type="button" class="icon-btn filled ${U.dictOn ? "is-rec" : ""}" data-a="asstMic" aria-pressed="${!!U.dictOn}" aria-label="Sesle yaz">${icon("mic", 20)}</button>` : ""}
+            <textarea class="input" rows="1" placeholder="${cmd ? $t("Ne kaydedeyim?") : $t("Bir şey sor…")}" data-in="asstDraft" data-enter="asstSend">${U.chatDraft || ""}</textarea>
+            ${S.dict ? html`<button type="button" class="icon-btn filled ${U.dictOn ? "is-rec" : ""}" data-a="asstMic" aria-pressed="${!!U.dictOn}" aria-label="${$t("Sesle yaz")}">${icon("mic", 20)}</button>` : ""}
             ${U.chatBusy
-              ? html`<button type="button" class="icon-btn filled" data-a="asstStop" aria-label="Durdur">${icon("stop", 20)}</button>`
-              : html`<button type="button" class="icon-btn send" data-a="asstSend" aria-label="Gönder">${icon("send", 20)}</button>`}
+              ? html`<button type="button" class="icon-btn filled" data-a="asstStop" aria-label="${$t("Durdur")}">${icon("stop", 20)}</button>`
+              : html`<button type="button" class="icon-btn send" data-a="asstSend" aria-label="${$t("Gönder")}">${icon("send", 20)}</button>`}
           </div>
         </div>`
       : ""}

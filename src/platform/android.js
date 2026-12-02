@@ -13,6 +13,7 @@ import { LocalDB } from "./localdb.js";
 import * as notify from "./notify.js";
 import { S, invalidate } from "../core/state.js";
 import { closeSheet } from "../ui/sheet.js";
+import { $t } from "../core/i18n.js";
 
 const native = Capacitor.isNativePlatform();
 const db = new LocalDB();
@@ -39,7 +40,7 @@ const downloads = {
     }
     const r = await Filesystem.writeFile({ path: filename, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 });
     try {
-      await Share.share({ title: filename, files: [r.uri], dialogTitle: "Yedeği kaydet ya da gönder" });
+      await Share.share({ title: filename, files: [r.uri], dialogTitle: $t("Yedeği kaydet ya da gönder") });
     } catch (e) {
       const err = new Error("declined");
       err.code = "declined";

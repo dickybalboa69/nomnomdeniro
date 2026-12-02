@@ -13,6 +13,7 @@ import { openSheet, closeSheet, registerSheet, patchSheet } from "../ui/sheet.js
 import * as N from "../domain/nutrition.js";
 import { planEditorView } from "./plan.js";
 import { IS_ANDROID } from "../platform/target.js";
+import { $t } from "../core/i18n.js";
 
 const optKey = (d, id) => d + "|" + id;
 
@@ -54,25 +55,25 @@ function detailBlock(date, m, e) {
   const showNote = e.status === "equiv" || e.status === "different";
   return html`<div class="meal-detail mt16">
     ${showReason
-      ? html`<div class="field-label">Neden? (isteğe bağlı)</div>
+      ? html`<div class="field-label">${$t("Neden? (isteğe bağlı)")}</div>
           <div class="chips mt8">
             ${N.REASONS.map(
-              ([k, l]) => html`<button type="button" class="chip" aria-pressed="${e.reason === k}" data-a="mealReason" data-date="${date}" data-id="${m.id}" data-r="${k}">${l}</button>`
+              ([k, l]) => html`<button type="button" class="chip" aria-pressed="${e.reason === k}" data-a="mealReason" data-date="${date}" data-id="${m.id}" data-r="${k}">${$t(l)}</button>`
             )}
           </div>`
       : ""}
     ${showNote
       ? html`<div class="field mt16">
-          <label>Ne yedin?</label>
-          <textarea class="input" rows="3" placeholder="Kısaca yaz; diyetisyenine gösterirken işine yarar." data-ch="mealNote" data-date="${date}" data-id="${m.id}">${e.note || ""}</textarea>
+          <label>${$t("Ne yedin?")}</label>
+          <textarea class="input" rows="3" placeholder="${$t("Kısaca yaz; diyetisyenine gösterirken işine yarar.")}" data-ch="mealNote" data-date="${date}" data-id="${m.id}">${e.note || ""}</textarea>
         </div>`
       : ""}
     <div class="row mt16">
       <div class="field grow">
-        <label>Saat</label>
+        <label>${$t("Saat")}</label>
         <input class="input" type="time" value="${e.time || ""}" data-ch="mealTime" data-date="${date}" data-id="${m.id}" />
       </div>
-      <button type="button" class="btn ghost" data-a="mealClear" data-date="${date}" data-id="${m.id}">İşareti kaldır</button>
+      <button type="button" class="btn ghost" data-a="mealClear" data-date="${date}" data-id="${m.id}">${$t("İşareti kaldır")}</button>
     </div>
   </div>`;
 }
@@ -108,12 +109,12 @@ function mealCard(date, m, sh, isOpen) {
     <button type="button" class="meal-head" data-a="mealToggle" data-date="${date}" data-id="${m.id}" aria-expanded="${isOpen}">
       <span class="meal-time num">${time}</span>
       <span class="meal-name">${N.mealName(m)}</span>
-      ${st ? badge(st.label, st.tone === "good" ? "good" : st.tone === "warn" ? "warn" : "") : sh.shifted ? badge("kaydı", "") : ""}
+      ${st ? badge(st.label, st.tone === "good" ? "good" : st.tone === "warn" ? "warn" : "") : sh.shifted ? badge($t("kaydı"), "") : ""}
       <span class="meal-chev">${icon("chevD", 18)}</span>
     </button>
     ${isOpen
       ? html`<div class="meal-body">
-          ${sh.shifted && !e ? html`<p class="note">Önceki öğün geç yendiği için saat ${sh.plan} yerine ${sh.shown}.</p>` : ""}
+          ${sh.shifted && !e ? html`<p class="note">${$t("Önceki öğün geç yendiği için saat {plan} yerine {shown}.", { plan: sh.plan, shown: sh.shown })}</p>` : ""}
           ${mealEditor(date, m)}
         </div>`
       : e && e.note
@@ -124,16 +125,16 @@ function mealCard(date, m, sh, isOpen) {
 
 function drinksForDate(date) {
   const x = N.intakeOf(date);
-  const parts = [`Su ${n2(x.water || 0)} L`];
+  const parts = [$t("Su {v} L", { v: n2(x.water || 0) })];
   N.DRINKS.forEach(([k, l]) => {
-    if (x[k]) parts.push(`${l} ${x[k]}`);
+    if (x[k]) parts.push(`${$t(l)} ${x[k]}`);
   });
   Object.entries(x.other || {}).forEach(([k, v]) => {
     if (v) parts.push(`${k} ${v}`);
   });
   return html`<button type="button" class="card li-card" data-a="drinkSheet" data-date="${date}">
     <span class="li-icon">${icon("water", 20)}</span>
-    <span class="li-main"><span class="li-title">İçecekler</span><span class="li-sub">${parts.join(" · ")}</span></span>
+    <span class="li-main"><span class="li-title">${$t("İçecekler")}</span><span class="li-sub">${parts.join(" · ")}</span></span>
     <span class="li-end">${icon("chevR", 18)}</span>
   </button>`;
 }
@@ -142,28 +143,28 @@ function planCard(p) {
   if (!p) return "";
   const open = !!S.ui.fruitsOpen;
   return section(
-    "Plan",
+    $t("Plan"),
     html`<div class="card">
-      <div class="card-title">${p.title || "Beslenme planı"}</div>
+      <div class="card-title">${p.title || $t("Beslenme planı")}</div>
       <div class="card-sub">${[p.by, p.validFrom ? fdLong(p.validFrom) + " tarihinden beri" : ""].filter(Boolean).join(" · ")}</div>
       ${p.goal ? html`<p class="mt12">${p.goal}</p>` : ""}
       ${p.water ? html`<p class="note mt12">${icon("water", 14)} ${p.water}</p>` : ""}
       ${p.listNote ? html`<p class="note mt8">${p.listNote}</p>` : ""}
       ${Array.isArray(p.fruits) && p.fruits.length
-        ? html`<button type="button" class="btn sm mt16" data-a="fruitsToggle" aria-expanded="${open}">${open ? "Meyve listesini gizle" : "Meyve listesi"}</button>
+        ? html`<button type="button" class="btn sm mt16" data-a="fruitsToggle" aria-expanded="${open}">${open ? $t("Meyve listesini gizle") : $t("Meyve listesi")}</button>
             ${open
               ? html`<div class="fruits mt12">
                   ${p.fruits.map(
-                    (f) => html`<div class="fruit"><span class="grow">${f[0]}${f[3] ? html` <span class="badge warn">GI ↑</span>` : ""}</span><span class="muted">${f[1]}</span><span class="faint num">${f[2]} g</span></div>`
+                    (f) => html`<div class="fruit"><span class="grow">${f[0]}${f[3] ? html` <span class="badge warn">${$t("GI ↑")}</span>` : ""}</span><span class="muted">${f[1]}</span><span class="faint num">${f[2]} g</span></div>`
                   )}
                   ${p.fruitNote ? html`<p class="note mt12">${p.fruitNote}</p>` : ""}
                 </div>`
               : ""}`
         : ""}
-      <p class="note mt16">Porsiyon ya da öğün değişikliği gerekiyorsa diyetisyenine sor; uygulama yalnızca planı gösterir ve ne olduğunu kaydeder.</p>
+      <p class="note mt16">${$t("Porsiyon ya da öğün değişikliği gerekiyorsa diyetisyenine sor; uygulama yalnızca planı gösterir ve ne olduğunu kaydeder.")}</p>
       <div class="btns mt16">
-        <button type="button" class="btn sm" data-a="planEdit">${icon("edit", 16)}Planı düzenle</button>
-        <button type="button" class="btn sm ghost" data-a="planNew">Yeni liste geldi</button>
+        <button type="button" class="btn sm" data-a="planEdit">${icon("edit", 16)}${$t("Planı düzenle")}</button>
+        <button type="button" class="btn sm ghost" data-a="planNew">${$t("Yeni liste geldi")}</button>
       </div>
     </div>`
   );
@@ -171,14 +172,14 @@ function planCard(p) {
 
 function noPlan() {
   return html`<div class="card">
-    ${empty("Henüz bir beslenme planı yok.", "food")}
-    <p class="muted center">Diyetisyeninin listesini öğün öğün gir; sonra her öğünü tek dokunuşla işaretlersin.${IS_ANDROID ? "" : " Listenin fotoğrafını Claude'a gönderirsen o da ekleyebilir."}</p>
-    <div class="btns mt16"><button type="button" class="btn primary" data-a="planEdit">${icon("plus", 18)}Plan oluştur</button></div>
+    ${empty($t("Henüz bir beslenme planı yok."), "food")}
+    <p class="muted center">${$t("Diyetisyeninin listesini öğün öğün gir; sonra her öğünü tek dokunuşla işaretlersin.")}${IS_ANDROID ? "" : " " + $t("Listenin fotoğrafını Claude'a gönderirsen o da ekleyebilir.")}</p>
+    <div class="btns mt16"><button type="button" class="btn primary" data-a="planEdit">${icon("plus", 18)}${$t("Plan oluştur")}</button></div>
   </div>`;
 }
 
 function view() {
-  if (!isLoaded("plans", "meals")) return html`<div class="screen">${head({ title: "Beslenme" })}<div class="card skel"></div></div>`;
+  if (!isLoaded("plans", "meals")) return html`<div class="screen">${head({ title: $t("Beslenme") })}<div class="card skel"></div></div>`;
   if (S.route.sub === "plan") return planEditorView();
   const t = today();
   let d = S.ui.dietDate || t;
@@ -195,28 +196,28 @@ function view() {
   const pr = N.mealProgress(d);
   const list = N.listOf(d);
   return html`<div class="screen nutrition">
-    ${head({ kicker: relDay(d) === "Bugün" ? "Bugün, " + fdLong(d) : TR_DAY[pd(d).getDay()] + ", " + fdLong(d), title: "Beslenme" })}
+    ${head({ kicker: d === t ? $t("Bugün") + ", " + fdLong(d) : TR_DAY[pd(d).getDay()] + ", " + fdLong(d), title: $t("Beslenme") })}
     ${dayStrip(d)}
     ${p
       ? html`<div class="spread mt16">
-          <span class="muted">${N.listLabel(p, list)} · ${pr.marked}/${pr.total} işaretli</span>
+          <span class="muted">${N.listLabel(p, list)} · ${$t("{a}/{b} işaretli", { a: pr.marked, b: pr.total })}</span>
         </div>
-        ${p.weekday && p.weekend ? html`<div class="mt12">${seg([["weekday", "Hafta içi"], ["weekend", "Hafta sonu"]], list, "dietList", { date: d })}</div>` : ""}`
+        ${p.weekday && p.weekend ? html`<div class="mt12">${seg([["weekday", $t("Hafta içi")], ["weekend", $t("Hafta sonu")]], list, "dietList", { date: d })}</div>` : ""}`
       : ""}
     <div class="stack mt16 meals">
       ${ms.length
         ? ms.map((m) => mealCard(d, m, sh[m.id], open === optKey(d, m.id)))
         : S.plans.length
-          ? html`<div class="card">${empty("Bu gün için plan yok.", "food")}</div>`
+          ? html`<div class="card">${empty($t("Bu gün için plan yok."), "food")}</div>`
           : noPlan()}
     </div>
-    ${section("İçecekler", drinksForDate(d))}
+    ${section($t("İçecekler"), drinksForDate(d))}
     ${section(
-      "Günün notu",
-      html`<div class="card"><textarea class="input" rows="3" placeholder="Bugün nasıl geçti? Diyetisyenine söylemek istediğin bir şey…" data-ch="dayNote" data-date="${d}">${(S.meals[d] || {}).note || ""}</textarea></div>`
+      $t("Günün notu"),
+      html`<div class="card"><textarea class="input" rows="3" placeholder="${$t("Bugün nasıl geçti? Diyetisyenine söylemek istediğin bir şey…")}" data-ch="dayNote" data-date="${d}">${(S.meals[d] || {}).note || ""}</textarea></div>`
     )}
     ${planCard(p)}
-    ${Object.keys(en).length === 0 && d < t ? html`<p class="note mt16">Bu günü sonradan da doldurabilirsin; saatler plandaki saat olarak kaydedilir.</p>` : ""}
+    ${Object.keys(en).length === 0 && d < t ? html`<p class="note mt16">${$t("Bu günü sonradan da doldurabilirsin; saatler plandaki saat olarak kaydedilir.")}</p>` : ""}
   </div>`;
 }
 
@@ -245,44 +246,44 @@ afterRender(() => {
 registerSheet("meal", {
   title: (sh) => {
     const m = N.mealsFor(sh.date).find((x) => x.id === sh.id);
-    return m ? N.mealName(m) : "Öğün";
+    return m ? N.mealName(m) : $t("Öğün");
   },
   render(sh) {
     const m = N.mealsFor(sh.date).find((x) => x.id === sh.id);
-    if (!m) return empty("Öğün bulunamadı.");
+    if (!m) return empty($t("Öğün bulunamadı."));
     const s = N.shiftedTimes(sh.date)[m.id];
     const e = N.dayEntries(sh.date)[m.id];
     return html`<p class="muted">${relDay(sh.date)} · ${s.shown}${s.shifted ? ` (plan ${s.plan})` : ""}${e ? " · " + N.STATUS[e.status].label : ""}</p>
       ${mealEditor(sh.date, m)}
-      <div class="sheet-actions"><button type="button" class="btn primary" data-a="sheetClose">Tamam</button></div>`;
+      <div class="sheet-actions"><button type="button" class="btn primary" data-a="sheetClose">${$t("Tamam")}</button></div>`;
   },
 });
 
 registerSheet("drinks", {
-  title: (sh) => (sh.date === today() ? "Bugünün içecekleri" : relDay(sh.date) + " · içecekler"),
+  title: (sh) => (sh.date === today() ? $t("Bugünün içecekleri") : relDay(sh.date) + " · " + $t("içecekler")),
   render(sh) {
     const d = sh.date;
     const x = N.intakeOf(d);
     const row = (label, val, aMinus, aPlus, data, extra = "") => html`<div class="li drink-li">
       <span class="li-main"><span class="li-title">${label}</span></span>
       <span class="drink-step">
-        <button type="button" class="icon-btn filled" data-a="${aMinus}" data-v="-1" ${raw(data)} aria-label="${label} azalt">${icon("minus", 18)}</button>
+        <button type="button" class="icon-btn filled" data-a="${aMinus}" data-v="-1" ${raw(data)} aria-label="${$t("{x} azalt", { x: label })}">${icon("minus", 18)}</button>
         <span class="drink-n num">${val}</span>
-        <button type="button" class="icon-btn filled" data-a="${aPlus}" data-v="1" ${raw(data)} aria-label="${label} artır">${icon("plus", 18)}</button>
+        <button type="button" class="icon-btn filled" data-a="${aPlus}" data-v="1" ${raw(data)} aria-label="${$t("{x} artır", { x: label })}">${icon("plus", 18)}</button>
         ${extra}
       </span>
     </div>`;
     return html`<div class="water-edit">
-        <div class="field-label">Su</div>
+        <div class="field-label">${$t("Su")}</div>
         <div class="row mt8">
-          <button type="button" class="icon-btn filled" data-a="waterStep" data-v="-0.25" aria-label="Su azalt">${icon("minus", 18)}</button>
+          <button type="button" class="icon-btn filled" data-a="waterStep" data-v="-0.25" aria-label="${$t("Su azalt")}">${icon("minus", 18)}</button>
           <div class="grow center"><span class="metric lg num" data-tick="${x.water || 0}" data-fmt="n2">${n2(x.water || 0)}</span><span class="water-of"> L</span></div>
-          <button type="button" class="icon-btn filled" data-a="waterStep" data-v="0.25" aria-label="Su artır">${icon("plus", 18)}</button>
+          <button type="button" class="icon-btn filled" data-a="waterStep" data-v="0.25" aria-label="${$t("Su artır")}">${icon("plus", 18)}</button>
         </div>
-        <p class="note center mt8">Hedef ${n1(N.waterTarget(d))} L · ±0,25 L adımlarla</p>
+        <p class="note center mt8">${$t("Hedef {v} L · ±0,25 L adımlarla", { v: n1(N.waterTarget(d)) })}</p>
       </div>
       <div class="list mt16">
-        ${N.DRINKS.map(([k, l]) => row(l, x[k] || 0, "drinkStep", "drinkStep", `data-k="${k}" data-date="${d}"`))}
+        ${N.DRINKS.map(([k, l]) => row($t(l), x[k] || 0, "drinkStep", "drinkStep", `data-k="${k}" data-date="${d}"`))}
         ${N.customDrinks().map((n) =>
           row(
             n,
@@ -290,15 +291,15 @@ registerSheet("drinks", {
             "drinkStep",
             "drinkStep",
             `data-o="${n.replace(/"/g, "&quot;")}" data-date="${d}"`,
-            html`<button type="button" class="icon-btn" data-a="drinkRemove" data-o="${n}" aria-label="${n} listeden kaldır">${icon("trash", 18)}</button>`
+            html`<button type="button" class="icon-btn" data-a="drinkRemove" data-o="${n}" aria-label="${$t("{x} listeden kaldır", { x: n })}">${icon("trash", 18)}</button>`
           )
         )}
       </div>
       <div class="field mt16">
-        <label>Yeni içecek</label>
+        <label>${$t("Yeni içecek")}</label>
         <div class="inline-add">
-          <input class="input" placeholder="Örn. Ayran" maxlength="24" data-in="form" data-f="name" data-enter="drinkAdd" value="${sh.form?.name || ""}" />
-          <button type="button" class="btn" data-a="drinkAdd">Ekle</button>
+          <input class="input" placeholder="${$t("Örn. Ayran")}" maxlength="24" data-in="form" data-f="name" data-enter="drinkAdd" value="${sh.form?.name || ""}" />
+          <button type="button" class="btn" data-a="drinkAdd">${$t("Ekle")}</button>
         </div>
         ${err(sh.err)}
       </div>`;
@@ -318,7 +319,7 @@ registerActions({
     const m = N.mealsFor(date).find((x) => x.id === id);
     const prev = N.markMeal(date, id, s, S.ui.mealOpt?.[optKey(date, id)]);
     haptic(12);
-    toast(`${m ? N.mealName(m) : "Öğün"}: ${N.STATUS[s].label}`, { undo: () => N.restoreMeal(date, id, prev) });
+    toast(`${m ? N.mealName(m) : $t("Öğün")}: ${N.STATUS[s].label}`, { undo: () => N.restoreMeal(date, id, prev) });
   },
   mealMark(el) {
     const { date, id, s } = el.dataset;
@@ -328,7 +329,7 @@ registerActions({
     haptic(10);
     const m = N.mealsFor(date).find((x) => x.id === id);
     if (s === "ate") {
-      toast(`${m ? N.mealName(m) : "Öğün"}: ${N.STATUS[s].label}`, { undo: () => N.restoreMeal(date, id, prev) });
+      toast(`${m ? N.mealName(m) : $t("Öğün")}: ${N.STATUS[s].label}`, { undo: () => N.restoreMeal(date, id, prev) });
       if (S.sheet && S.sheet.type === "meal") closeSheet();
       else {
         const nx = date === today() ? N.focusMeal(date, nowMin()) : N.nextMeal(date);
@@ -352,7 +353,7 @@ registerActions({
   mealClear(el) {
     const { date, id } = el.dataset;
     const prev = N.clearMeal(date, id);
-    toast("İşaret kaldırıldı", { undo: () => N.restoreMeal(date, id, prev) });
+    toast($t("İşaret kaldırıldı"), { undo: () => N.restoreMeal(date, id, prev) });
   },
   mealToggle(el) {
     const k = optKey(el.dataset.date, el.dataset.id);
@@ -391,7 +392,7 @@ registerActions({
   drinkRemove(el) {
     const n = el.dataset.o;
     N.removeCustomDrink(n);
-    toast(`${n} listeden kaldırıldı`, {
+    toast($t("{x} listeden kaldırıldı", { x: n }), {
       undo: () => {
         N.ensureCustomDrink(n);
         invalidate();
@@ -420,7 +421,7 @@ registerInputs({
   },
   dayNote(el) {
     N.setDayNote(el.dataset.date, el.value);
-    toast("Not kaydedildi");
+    toast($t("Not kaydedildi"));
   },
 });
 

@@ -5,6 +5,7 @@ import { S, invalidate, lsGet, lsSet } from "../core/state.js";
 import { writeDoc, delDoc } from "../core/db.js";
 import { clone, fd, pd, TR_DAY_S, addDays, toMin, fromMin, today } from "../core/time.js";
 import { toast } from "../ui/toast.js";
+import { $t } from "../core/i18n.js";
 
 export const calIn = (e, d) => e.start <= d && (e.end || e.start) >= d;
 export const calOn = (d) => S.cal.filter((e) => calIn(e, d));
@@ -19,7 +20,7 @@ export const calRange = (e) =>
     ? fd(e.start) + " – " + fd(e.end)
     : TR_DAY_S[pd(e.start).getDay()] + " " + fd(e.start) + (e.time ? " · " + e.time : "");
 export const calFlags = (e) =>
-  [e.away ? "Şehir dışı" : "", e.noWork ? "Mesai yok" : "", e.noTrain ? "Antrenman yok" : ""].filter(Boolean);
+  [e.away ? $t("Şehir dışı") : "", e.noWork ? $t("Mesai yok") : "", e.noTrain ? $t("Antrenman yok") : ""].filter(Boolean);
 
 /** Upcoming events (end ≥ today) sorted by start, then past ones newest first. */
 export function calLists() {
@@ -44,15 +45,15 @@ function gcalIdOf(r) {
 function gcalErr(e) {
   const c = e && e.code;
   if (c === "approval_required")
-    return "Google Takvim onayı verilmedi ya da bu görünümde sorulamadı; etkinlik yalnızca uygulamaya kaydedildi.";
+    return $t("Google Takvim onayı verilmedi ya da bu görünümde sorulamadı; etkinlik yalnızca uygulamaya kaydedildi.");
   if (c === "not_in_manifest" || c === "consent_required" || c === "not_granted" || c === "blocked_by_policy")
-    return "Bu uygulamanın Google Takvim'e yazmasına izin verilmemiş; etkinlik yalnızca uygulamaya kaydedildi.";
+    return $t("Bu uygulamanın Google Takvim'e yazmasına izin verilmemiş; etkinlik yalnızca uygulamaya kaydedildi.");
   if (c === "needs_reauth" || c === "server_not_connected" || c === "selection_required")
-    return "Google Takvim bağlantısı çalışmıyor. claude.ai'da Bağlayıcılar bölümünden yeniden bağla; etkinlik uygulamada duruyor.";
-  if (c === "tool_error") return "Google Takvim etkinliği kabul etmedi: " + String(e.message || "").slice(0, 120);
+    return $t("Google Takvim bağlantısı çalışmıyor. claude.ai'da Bağlayıcılar bölümünden yeniden bağla; etkinlik uygulamada duruyor.");
+  if (c === "tool_error") return $t("Google Takvim etkinliği kabul etmedi: {msg}", { msg: String(e.message || "").slice(0, 120) });
   if (c === "server_unavailable" || c === "upstream_error")
-    return "Google Takvim'e yazılıp yazılmadığı belli değil. Google Takvim'den kontrol et.";
-  return "Google Takvim'e eklenemedi; etkinlik yalnızca uygulamada.";
+    return $t("Google Takvim'e yazılıp yazılmadığı belli değil. Google Takvim'den kontrol et.");
+  return $t("Google Takvim'e eklenemedi; etkinlik yalnızca uygulamada.");
 }
 
 async function gcalSync(id, want) {
@@ -108,8 +109,8 @@ async function gcalSync(id, want) {
 /** Save an event from a form draft. Returns an error message or null. */
 export function saveEvent(M) {
   const title = String(M.title || "").trim();
-  if (!title || !M.start) return "Başlık ve başlangıç tarihi gir.";
-  if (M.end && M.end < M.start) return "Bitiş tarihi başlangıçtan önce olamaz.";
+  if (!title || !M.start) return $t("Başlık ve başlangıç tarihi gir.");
+  if (M.end && M.end < M.start) return $t("Bitiş tarihi başlangıçtan önce olamaz.");
   const old = S.cal.find((x) => x.id === M.id) || {},
     id = M.id || "e" + Date.now().toString(36);
   const d = {
@@ -143,7 +144,7 @@ export function deleteEvent(id) {
   if (e && e.gcalId && S.mcp)
     S.mcp
       .callTool("Google Calendar", "delete_event", { eventId: e.gcalId, notificationLevel: "NONE" })
-      .catch(() => toast("Google Takvim'deki kopya silinemedi; oradan elle silebilirsin.", { kind: "error" }));
+      .catch(() => toast($t("Google Takvim'deki kopya silinemedi; oradan elle silebilirsin."), { kind: "error" }));
   return e;
 }
 

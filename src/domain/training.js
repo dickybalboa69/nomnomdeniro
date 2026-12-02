@@ -14,12 +14,13 @@ import { S, invalidate } from "../core/state.js";
 import { writeDoc, delDoc } from "../core/db.js";
 import { clone, today, addDays, diffDays, pd, mondayOf, fd, n1, num } from "../core/time.js";
 import { calFlag } from "./calendar.js";
+import { $t, $tk } from "../core/i18n.js";
 
-export const FLOOR = { 1: "Alt kat", 2: "Üst kat" };
+export const FLOOR = { 1: $tk("Alt kat"), 2: $tk("Üst kat") };
 export const EX_TYPES = [
-  ["weight", "Ağırlık (kg)"],
-  ["assisted", "Yardımlı makine"],
-  ["bodyweight", "Vücut ağırlığı"],
+  ["weight", $tk("Ağırlık (kg)")],
+  ["assisted", $tk("Yardımlı makine")],
+  ["bodyweight", $tk("Vücut ağırlığı")],
 ];
 export const exName = (it) => String((it && it.name) || "").split(" (")[0];
 /** A progression step above 10 kg is almost certainly a typo (e.g. a weight typed into the step field). */
@@ -139,8 +140,8 @@ export function suggestion(ex, perf, p) {
   const mx = p.repMax || 12;
   if (perf.sets.length >= perf.wsets && perf.sets.every((s) => s.reps >= mx)) {
     return ex.type === "assisted"
-      ? { dir: -1, short: "Yardımı azalt", text: "Geçen sefer tüm setler " + mx + " tekrar: bugün yardımı 1 kademe azalt" }
-      : { dir: 1, short: "1 kademe artır", text: "Geçen sefer tüm setler " + mx + " tekrar: bugün 1 kademe artır" };
+      ? { dir: -1, short: $t("Yardımı azalt"), text: $t("Geçen sefer tüm setler {n} tekrar: bugün yardımı 1 kademe azalt", { n: mx }) }
+      : { dir: 1, short: $t("1 kademe artır"), text: $t("Geçen sefer tüm setler {n} tekrar: bugün 1 kademe artır", { n: mx }) };
   }
   return null;
 }
@@ -235,7 +236,7 @@ export function floorChange(w, st, p) {
   if (i <= 0) return "";
   const a = floorOf(pairs[order[i - 1]]),
     b = floorOf(pairs[st.pi]);
-  return a && b && a !== b ? (b === 1 ? "Alt kata in" : "Üst kata çık") : "";
+  return a && b && a !== b ? (b === 1 ? $t("Alt kata in") : $t("Üst kata çık")) : "";
 }
 
 /** The other exercise(s) in the current superset, for the "next" hint. */
@@ -265,7 +266,7 @@ export function treadSuggest(p) {
     return {
       base: { min: T.start?.min ?? 25, incline: T.start?.incline ?? 6.5, speed: T.start?.speed ?? 5 },
       sug: null,
-      text: "İlk bant kaydın. Programdaki başlangıç değerleriyle başla.",
+      text: $t("İlk bant kaydın. Programdaki başlangıç değerleriyle başla."),
     };
   const last = h[h.length - 1];
   const same = (a, b) => a.min === b.min && a.incline === b.incline && a.speed === b.speed;
@@ -278,7 +279,10 @@ export function treadSuggest(p) {
     return {
       base,
       sug: null,
-      text: "Bu değerlerle " + (days < 7 ? "en az 1 hafta" : "bir seans daha") + " devam. Son değişiklik: " + fd(changeDate) + ".",
+      text:
+        days < 7
+          ? $t("Bu değerlerle en az 1 hafta devam. Son değişiklik: {date}.", { date: fd(changeDate) })
+          : $t("Bu değerlerle bir seans daha devam. Son değişiklik: {date}.", { date: fd(changeDate) }),
     };
   const tgt = T.inclineTarget ?? 10,
     sMax = T.speedMax ?? 6,
@@ -288,17 +292,17 @@ export function treadSuggest(p) {
     text = "";
   if (last.incline < tgt) {
     sug = { ...base, incline: Math.min(tgt, Math.round((last.incline + 1) * 10) / 10) };
-    text = "Bu hafta tek değişiklik: eğimi " + n1(sug.incline) + " yap (hız sabit).";
+    text = $t("Bu hafta tek değişiklik: eğimi {v} yap (hız sabit).", { v: n1(sug.incline) });
   } else if (last.speed < sMax) {
     sug = { ...base, speed: Math.min(sMax, Math.round((last.speed + 0.5) * 10) / 10) };
-    text = "Eğim hedefte. Bu hafta tek değişiklik: hızı " + n1(sug.speed) + " km/s yap.";
+    text = $t("Eğim hedefte. Bu hafta tek değişiklik: hızı {v} km/s yap.", { v: n1(sug.speed) });
   } else if (last.incline < iMax) {
     sug = { ...base, incline: Math.min(iMax, last.incline + 1) };
-    text = "Bu hafta tek değişiklik: eğimi " + n1(sug.incline) + " yap.";
+    text = $t("Bu hafta tek değişiklik: eğimi {v} yap.", { v: n1(sug.incline) });
   } else if (last.min < mMax) {
     sug = { ...base, min: Math.min(mMax, last.min + 5) };
-    text = "Zamanın varsa tek değişiklik: süreyi " + sug.min + " dk yap.";
-  } else text = "Programdaki bant hedeflerinin hepsine ulaştın. Sonrası için antrenörüne danış.";
+    text = $t("Zamanın varsa tek değişiklik: süreyi {v} dk yap.", { v: sug.min });
+  } else text = $t("Programdaki bant hedeflerinin hepsine ulaştın. Sonrası için antrenörüne danış.");
   return { base, sug, text };
 }
 
@@ -328,7 +332,7 @@ export function newBests(w) {
     if (it.type === "assisted") {
       const m = Math.min(...vals),
         pm = Math.min(...prev);
-      if (m < pm) recs.push({ name: exName(it), text: "yardım " + n1(m) + " kg", delta: pm - m });
+      if (m < pm) recs.push({ name: exName(it), text: $t("yardım {kg} kg", { kg: n1(m) }), delta: pm - m });
     } else {
       const m = Math.max(...vals),
         pm = Math.max(...prev);
@@ -412,8 +416,8 @@ export function logSet(kg, reps) {
   const ex = st.ex;
   reps = num(reps);
   kg = ex.type === "bodyweight" ? null : num(kg);
-  if (!reps || reps < 1) return "Tekrar sayısını gir.";
-  if (ex.type !== "bodyweight" && kg == null) return "Ağırlığı (kg) gir.";
+  if (!reps || reps < 1) return $t("Tekrar sayısını gir.");
+  if (ex.type !== "bodyweight" && kg == null) return $t("Ağırlığı (kg) gir.");
   w.log[ex.id] = (w.log[ex.id] || []).concat([{ kg, reps: Math.round(reps), at: Date.now() }]);
   saveCur();
   if (st.last) startRest(p);
@@ -463,7 +467,7 @@ export function setOptional(v) {
 }
 export function saveTread(v) {
   const t = { min: num(v.min), incline: num(v.incline), speed: num(v.speed) };
-  if (t.min == null || t.incline == null || t.speed == null) return "Bant değerlerini gir.";
+  if (t.min == null || t.incline == null || t.speed == null) return $t("Bant değerlerini gir.");
   S.cur.treadmill = t;
   endRest();
   saveCur();
@@ -665,7 +669,7 @@ export function saveManual(M) {
   const p = programById(M.programId);
   const items = allItems(p);
   const { pairs, opt, other } = manualParts(M, p);
-  if (!M.date || M.date > today()) return { error: "Bugün ya da daha eski bir tarih seç." };
+  if (!M.date || M.date > today()) return { error: $t("Bugün ya da daha eski bir tarih seç.") };
   const ids = [];
   pairs.forEach((pr) => pr.items.forEach((it) => ids.push(it.id)));
   const optIds = opt.map((it) => it.id);
@@ -685,9 +689,9 @@ export function saveManual(M) {
   });
   const tm = num(M.tread.min),
     hasT = tm != null && tm > 0;
-  if (!Object.keys(log).length && !hasT) return { error: "En az bir set ya da bant süresi gir." };
+  if (!Object.keys(log).length && !hasT) return { error: $t("En az bir set ya da bant süresi gir.") };
   const dm = num(M.dur);
-  if (dm != null && (dm < 1 || dm > 600)) return { error: "Toplam süre 1 ile 600 dakika arasında olmalı." };
+  if (dm != null && (dm < 1 || dm > 600)) return { error: $t("Toplam süre 1 ile 600 dakika arasında olmalı.") };
   const base = treadSuggest(p).base,
     o = M.orig || {},
     same = o.date === M.date;
@@ -744,7 +748,7 @@ export function newItem() {
   return { id: "ex" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: "", step: 5 };
 }
 export function peItems(P, d, pi) {
-  if (d === "opt") return (P.optional || (P.optional = { name: "Zaman kalırsa", sets: 2, items: [] })).items;
+  if (d === "opt") return (P.optional || (P.optional = { name: $t("Zaman kalırsa"), sets: 2, items: [] })).items;
   return P.days[d].pairs[pi].items;
 }
 export function peArchive(P, it) {
@@ -787,7 +791,7 @@ export function saveProgram(P, G) {
       .filter((pr) => pr.items.length);
     if (pairs.length) days[k] = { pairs };
   });
-  if (!Object.keys(days).length) return "Programda en az bir hareket olmalı.";
+  if (!Object.keys(days).length) return $t("Programda en az bir hareket olmalı.");
   P.days = days;
   P.dayOrder = Object.keys(days);
   if (P.optional) P.optional.items = (P.optional.items || []).map(clean).filter((it) => it.name);
@@ -838,7 +842,7 @@ export function toggleTrainDay(g) {
 }
 
 export const rulesFor = (p) => [
-  "Aynı çiftteki hareketleri arka arkaya yap, sonra " + p.restSec[0] + "–" + p.restSec[1] + " sn dinlen, sonra tekrarla.",
-  "Seti 2-3 tekrar yedekte bırakarak bitir.",
-  "Bir hareketin tüm setlerinde temiz formla " + p.repMax + " tekrar yapınca bir sonraki sefer 1 kademe artır.",
+  $t("Aynı çiftteki hareketleri arka arkaya yap, sonra {a}–{b} sn dinlen, sonra tekrarla.", { a: p.restSec[0], b: p.restSec[1] }),
+  $t("Seti 2-3 tekrar yedekte bırakarak bitir."),
+  $t("Bir hareketin tüm setlerinde temiz formla {n} tekrar yapınca bir sonraki sefer 1 kademe artır.", { n: p.repMax }),
 ];

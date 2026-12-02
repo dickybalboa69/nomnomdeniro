@@ -12,6 +12,7 @@ import { toastsView, undoToast, dismiss } from "./ui/toast.js";
 import { initTheme, applyTheme } from "./domain/system.js";
 import "./ui/ticker.js";
 import { IS_ANDROID } from "./platform/target.js";
+import { $t, $tk, initLang } from "./core/i18n.js";
 
 import "./screens/today.js";
 import "./screens/nutrition.js";
@@ -22,21 +23,21 @@ import "./screens/assistant.js";
 import "./screens/more.js";
 
 const TAB_DEF = {
-  bugun: ["Bugün", "today"],
-  beslenme: ["Beslenme", "food"],
-  antrenman: ["Antrenman", "train"],
-  ilerleme: ["İlerleme", "progress"],
-  daha: ["Daha", "more"],
+  bugun: [$tk("Bugün"), "today"],
+  beslenme: [$tk("Beslenme"), "food"],
+  antrenman: [$tk("Antrenman"), "train"],
+  ilerleme: [$tk("İlerleme"), "progress"],
+  daha: [$tk("Daha"), "more"],
 };
 
 function tabsView() {
   const cur = tabOf(S.route.v);
-  return html`<nav class="tabbar-in" aria-label="Bölümler">
+  return html`<nav class="tabbar-in" aria-label="${$t("Bölümler")}">
     ${TABS.map((k) => {
       const [label, ic] = TAB_DEF[k];
       return html`<a class="tab" href="#${k}" data-key="tab-${k}" ${cur === k ? html`aria-current="page"` : ""}>
         <span class="tab-ic">${icon(ic, 24)}${k === "antrenman" && S.cur ? html`<i class="tab-live"></i>` : ""}</span>
-        <span class="tab-label">${label}</span>
+        <span class="tab-label">${$t(label)}</span>
       </a>`;
     })}
   </nav>`;
@@ -102,6 +103,7 @@ function splash() {
 /* ---------- boot ---------- */
 
 function boot() {
+  initLang();
   initTheme();
   try {
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);

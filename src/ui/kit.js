@@ -2,13 +2,14 @@
 
 import { html, raw, cx } from "../core/dom.js";
 import { icon } from "./icons.js";
+import { $t } from "../core/i18n.js";
 
 /** Screen header. o: { title, kicker?, sub?, back?: {href,label}, action? (html) } */
 export function head(o) {
   return html`<header class="head">
     ${o.back || o.action
       ? html`<div class="head-top">
-          ${o.back ? html`<a class="back" href="${o.back.href}">${icon("chevL", 22)}${o.back.label || "Geri"}</a>` : html`<span></span>`}
+          ${o.back ? html`<a class="back" href="${o.back.href}">${icon("chevL", 22)}${o.back.label || $t("Geri")}</a>` : html`<span></span>`}
           ${o.action || ""}
         </div>`
       : ""}
@@ -69,9 +70,9 @@ export function stepper({ value, minus, plus, input, unit, size = "", data = {},
     .join("");
   return html`<div>
     <div class="stepper ${size}">
-      <button type="button" class="step-btn" data-a="${minus}" ${raw(extra)} aria-label="${label} azalt">${icon("minus", 22)}</button>
+      <button type="button" class="step-btn" data-a="${minus}" ${raw(extra)} aria-label="${$t("{x} azalt", { x: label })}">${icon("minus", 22)}</button>
       <input class="step-val" inputmode="decimal" autocomplete="off" value="${value ?? ""}" data-in="${input}" ${raw(extra)} aria-label="${label}" />
-      <button type="button" class="step-btn" data-a="${plus}" ${raw(extra)} aria-label="${label} artır">${icon("plus", 22)}</button>
+      <button type="button" class="step-btn" data-a="${plus}" ${raw(extra)} aria-label="${$t("{x} artır", { x: label })}">${icon("plus", 22)}</button>
     </div>
     ${unit ? html`<div class="step-unit">${unit}</div>` : ""}
   </div>`;

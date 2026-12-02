@@ -15,10 +15,11 @@ import * as T from "../domain/training.js";
 import { exampleProgram, blankProgram } from "../domain/examples.js";
 import { IS_ANDROID } from "../platform/target.js";
 import { calFlag, calName } from "../domain/calendar.js";
+import { $t } from "../core/i18n.js";
 
-const fmtSet = (s, it) => (it && it.type === "bodyweight" ? s.reps + " tekrar" : `${s.kg == null || s.kg === "" ? "?" : n1(s.kg)}×${s.reps}`);
+const fmtSet = (s, it) => (it && it.type === "bodyweight" ? $t("{n} tekrar", { n: s.reps }) : `${s.kg == null || s.kg === "" ? "?" : n1(s.kg)}×${s.reps}`);
 const fmtSets = (ss, it) => ss.map((s) => fmtSet(s, it)).join(" · ");
-const kgLabel = (it) => (it.type === "assisted" ? "Yardım · kg" : "Ağırlık · kg");
+const kgLabel = (it) => (it.type === "assisted" ? $t("Yardım · kg") : $t("Ağırlık · kg"));
 
 /* ================= overview ================= */
 
@@ -35,10 +36,10 @@ function nextCard(p) {
   return html`<div class="card next-card" data-key="next">
     <div class="spread">
       <div>
-        <div class="card-label">Sıradaki</div>
-        <div class="metric lg mt8">${day} günü</div>
+        <div class="card-label">${$t("Sıradaki")}</div>
+        <div class="metric lg mt8">${$t("{d} günü", { d: day })}</div>
       </div>
-      <div class="next-meta muted num">${sets} tur · ${pairs.length} bölüm · ${nEx} hareket</div>
+      <div class="next-meta muted num">${$t("{a} tur · {b} bölüm · {c} hareket", { a: sets, b: pairs.length, c: nEx })}</div>
     </div>
     <div class="ex-list mt16">
       ${pairs.map((pr, pi) => {
@@ -52,8 +53,8 @@ function nextCard(p) {
               <span class="ex-last num">${perf ? fmtSets(perf.sets.slice(0, 2), it) : "ilk kez"}</span>
               ${sg
                 ? T.suspiciousStep(it)
-                  ? badge("adımı kontrol et", "warn")
-                  : badge(it.type === "assisted" ? "yardım −" + n1(it.step || 5) : "+" + n1(it.step || 5) + " kg", "accent")
+                  ? badge($t("adımı kontrol et"), "warn")
+                  : badge(it.type === "assisted" ? $t("yardım −{v}", { v: n1(it.step || 5) }) : "+" + n1(it.step || 5) + " kg", "accent")
                 : ""}
             </div>`;
           })}
@@ -61,13 +62,13 @@ function nextCard(p) {
         </div>`;
       })}
       ${p.optional && (p.optional.items || []).length
-        ? html`<div class="ex-pair is-opt"><div class="ex-row"><span class="ex-name muted">${p.optional.name || "Zaman kalırsa"}: ${p.optional.items.map((i) => T.exName(i)).join(", ")}</span></div></div>`
+        ? html`<div class="ex-pair is-opt"><div class="ex-row"><span class="ex-name muted">${p.optional.name || $t("Zaman kalırsa")}: ${p.optional.items.map((i) => T.exName(i)).join(", ")}</span></div></div>`
         : ""}
-      ${p.treadmill ? html`<div class="ex-pair is-opt"><div class="ex-row"><span class="ex-name muted">Sonunda eğimli yürüyüş</span></div></div>` : ""}
+      ${p.treadmill ? html`<div class="ex-pair is-opt"><div class="ex-row"><span class="ex-name muted">${$t("Sonunda eğimli yürüyüş")}</span></div></div>` : ""}
     </div>
-    ${noTrain ? html`<p class="note mt12">Takvimde bugün antrenman yok: ${calName(t, "noTrain")}.</p>` : ""}
-    <button type="button" class="btn primary block mt16" data-a="trStart" data-day="${day}">${icon("play", 18)}Antrenmanı başlat</button>
-    ${other ? html`<button type="button" class="btn ghost block mt8" data-a="trSwap">Bunun yerine ${other} gününü yap</button>` : ""}
+    ${noTrain ? html`<p class="note mt12">${$t("Takvimde bugün antrenman yok: {x}.", { x: calName(t, "noTrain") })}</p>` : ""}
+    <button type="button" class="btn primary block mt16" data-a="trStart" data-day="${day}">${icon("play", 18)}${$t("Antrenmanı başlat")}</button>
+    ${other ? html`<button type="button" class="btn ghost block mt8" data-a="trSwap">${$t("Bunun yerine {d} gününü yap", { d: other })}</button>` : ""}
   </div>`;
 }
 
@@ -84,7 +85,7 @@ function weekCard(p) {
         ${ring({ size: 52, stroke: 5, pct: done / goal, key: "wt", tone: "var(--ink)" })}
         <div>
           <div class="card-title num">${done}/${goal} antrenman</div>
-          <div class="card-sub">${flex ? "Esnek düzen · gün sabit değil" : "Sabit günler: " + td.map((g) => TR_DAY_S[g]).join(", ")}</div>
+          <div class="card-sub">${flex ? $t("Esnek düzen · gün sabit değil") : $t("Sabit günler") + ": " + td.map((g) => TR_DAY_S[g]).join(", ")}</div>
         </div>
       </div>
       ${icon("chevR", 18)}
@@ -108,12 +109,12 @@ function treadCard(p) {
   const ts = T.treadSuggest(p);
   const b = ts.base;
   return section(
-    "Eğimli yürüyüş",
+    $t("Eğimli yürüyüş"),
     html`<div class="card">
       <div class="tiles t3">
-        <div class="tile"><span class="tile-label">Süre</span><span class="metric md num">${b.min} dk</span></div>
-        <div class="tile"><span class="tile-label">Eğim</span><span class="metric md num">${n1(b.incline)}</span></div>
-        <div class="tile"><span class="tile-label">Hız</span><span class="metric md num">${n1(b.speed)}</span></div>
+        <div class="tile"><span class="tile-label">${$t("Süre")}</span><span class="metric md num">${$t("{m} dk", { m: b.min })}</span></div>
+        <div class="tile"><span class="tile-label">${$t("Eğim")}</span><span class="metric md num">${n1(b.incline)}</span></div>
+        <div class="tile"><span class="tile-label">${$t("Hız")}</span><span class="metric md num">${n1(b.speed)}</span></div>
       </div>
       <p class="note mt12">${ts.text}</p>
     </div>`
@@ -128,8 +129,8 @@ function histRow(w) {
     a: "histOpen",
     data: { id: w.id },
     icon: html`<span class="day-badge">${w.day || "?"}</span>`,
-    title: `${fdDay(w.date)}${w.status !== "done" ? " · yarım" : ""}`,
-    sub: [sets + " set", m ? m + " dk" : w.manual ? "elle girildi" : "", w.treadmill ? "bant " + w.treadmill.min + " dk" : ""].filter(Boolean).join(" · "),
+    title: `${fdDay(w.date)}${w.status !== "done" ? " · " + $t("yarım") : ""}`,
+    sub: [sets + " set", m ? $t("{m} dk", { m }) : w.manual ? $t("elle girildi") : "", w.treadmill ? $t("bant {m} dk", { m: w.treadmill.min }) : ""].filter(Boolean).join(" · "),
     end: icon("chevR", 18),
   });
 }
@@ -139,29 +140,29 @@ function summaryCard(w) {
   const m = T.wMin(w);
   return html`<div class="card done-card enter" data-key="done-${w.id}">
     <div class="done-check">${icon("check", 30)}</div>
-    <div class="metric lg mt16">Antrenman bitti</div>
-    <p class="card-sub">${w.day} günü · ${T.loggedSets(w)} set${m ? " · " + m + " dk" : ""}${w.treadmill ? " · bant " + w.treadmill.min + " dk" : ""}</p>
+    <div class="metric lg mt16">${$t("Antrenman bitti")}</div>
+    <p class="card-sub">${$t("{d} günü", { d: w.day })} · ${T.loggedSets(w)} set${m ? " · " + $t("{m} dk", { m }) : ""}${w.treadmill ? " · " + $t("bant {m} dk", { m: w.treadmill.min }) : ""}</p>
     ${recs.length
       ? html`<div class="mt16">
-          <div class="card-label">Yeni en iyiler</div>
+          <div class="card-label">${$t("Yeni en iyiler")}</div>
           <div class="list mt8">
             ${recs.map((r) => html`<div class="li"><span class="li-main"><span class="li-title">${r.name}</span></span><span class="li-end">${badge(r.text, "good")}</span></div>`)}
           </div>
         </div>`
-      : html`<p class="note mt12">Kaydın hazır. Bir sonraki antrenmanda ağırlık önerileri bu sete göre gelir.</p>`}
-    <button type="button" class="btn block mt16" data-a="trSummaryClose">Kapat</button>
+      : html`<p class="note mt12">${$t("Kaydın hazır. Bir sonraki antrenmanda ağırlık önerileri bu sete göre gelir.")}</p>`}
+    <button type="button" class="btn block mt16" data-a="trSummaryClose">${$t("Kapat")}</button>
   </div>`;
 }
 
 function overview() {
   const p = T.activeProgram();
   if (!p)
-    return html`<div class="screen">${head({ title: "Antrenman" })}<div class="card">
-      ${empty("Henüz bir antrenman programı yok.", "train")}
-      <p class="muted center">Antrenörünün programını kendin gir ya da örnek bir A/B programıyla başlayıp düzenle.${IS_ANDROID ? "" : " Programın fotoğrafını Claude'a gönderirsen o da kurabilir."}</p>
+    return html`<div class="screen">${head({ title: $t("Antrenman") })}<div class="card">
+      ${empty($t("Henüz bir antrenman programı yok."), "train")}
+      <p class="muted center">${$t("Antrenörünün programını kendin gir ya da örnek bir A/B programıyla başlayıp düzenle.")}${IS_ANDROID ? "" : " " + $t("Programın fotoğrafını Claude'a gönderirsen o da kurabilir.")}</p>
       <div class="btns mt16">
-        <button type="button" class="btn primary" data-a="editorNew">${icon("plus", 18)}Program oluştur</button>
-        <button type="button" class="btn" data-a="editorExample">Örnekten başla</button>
+        <button type="button" class="btn primary" data-a="editorNew">${icon("plus", 18)}${$t("Program oluştur")}</button>
+        <button type="button" class="btn" data-a="editorExample">${$t("Örnekten başla")}</button>
       </div>
     </div></div>`;
   const t = today();
@@ -169,20 +170,20 @@ function overview() {
   const fin = S.lastFinished && S.workouts.find((w) => w.id === S.lastFinished);
   const hist = S.workouts.filter((w) => w.status === "done").slice(0, 5);
   return html`<div class="screen training">
-    ${head({ kicker: `Hafta ${wk} · ${fd(p.startDate)} tarihinden beri`, title: "Antrenman" })}
+    ${head({ kicker: $t("Hafta {n}", { n: wk }) + " · " + $t("{date} tarihinden beri", { date: fd(p.startDate) }), title: $t("Antrenman") })}
     ${fin ? summaryCard(fin) : ""}
     <div class="${fin ? "mt12" : ""}">${nextCard(p)}</div>
     <div class="mt12">${weekCard(p)}</div>
     ${treadCard(p)}
     ${section(
-      "Geçmiş",
-      html`<div class="card"><div class="list">${hist.length ? hist.map(histRow) : empty("Henüz kayıt yok.")}</div></div>`,
-      { link: S.workouts.length > 5 ? html`<a class="section-link" href="#antrenman/gecmis">Tümü</a>` : "" }
+      $t("Geçmiş"),
+      html`<div class="card"><div class="list">${hist.length ? hist.map(histRow) : empty($t("Henüz kayıt yok."))}</div></div>`,
+      { link: S.workouts.length > 5 ? html`<a class="section-link" href="#antrenman/gecmis">${$t("Tümü")}</a>` : "" }
     )}
     <div class="card mt12">
       <div class="list">
-        ${li({ a: "manualNew", icon: icon("plus", 20), title: "Geçmiş antrenman ekle", sub: "Uygulamayı açmayı unuttuğun bir gün için", end: icon("chevR", 18) })}
-        ${li({ a: "editorOpen", icon: icon("edit", 20), title: "Programı düzenle", sub: "Hareketler, set, tekrar, dinlenme", end: icon("chevR", 18) })}
+        ${li({ a: "manualNew", icon: icon("plus", 20), title: $t("Geçmiş antrenman ekle"), sub: $t("Uygulamayı açmayı unuttuğun bir gün için"), end: icon("chevR", 18) })}
+        ${li({ a: "editorOpen", icon: icon("edit", 20), title: $t("Programı düzenle"), sub: $t("Hareketler, set, tekrar, dinlenme"), end: icon("chevR", 18) })}
       </div>
     </div>
     <p class="note mt16">${T.rulesFor(p).join(" ")}</p>
@@ -192,8 +193,8 @@ function overview() {
 function historyAll() {
   const list = S.workouts.filter((w) => w.status === "done");
   return html`<div class="screen">
-    ${head({ back: { href: "#antrenman", label: "Antrenman" }, title: "Geçmiş" })}
-    <div class="card"><div class="list">${list.length ? list.map(histRow) : empty("Henüz kayıt yok.")}</div></div>
+    ${head({ back: { href: "#antrenman", label: $t("Antrenman") }, title: $t("Geçmiş") })}
+    <div class="card"><div class="list">${list.length ? list.map(histRow) : empty($t("Henüz kayıt yok."))}</div></div>
   </div>`;
 }
 
@@ -225,10 +226,10 @@ function restBanner() {
       <span class="rest-clock num">${mm}:${ss}</span>
     </div>
     <div class="grow">
-      <div class="rest-title">${over ? "Süre doldu" : ready ? "Hazırsan başla" : "Dinlen"}</div>
-      <div class="note">${r.min}–${r.max} sn arası</div>
+      <div class="rest-title">${over ? $t("Süre doldu") : ready ? $t("Hazırsan başla") : $t("Dinlen")}</div>
+      <div class="note">${$t("{a}–{b} sn arası", { a: r.min, b: r.max })}</div>
     </div>
-    <button type="button" class="btn sm ${ready ? "primary" : ""}" data-a="restEnd">Hazırım</button>
+    <button type="button" class="btn sm ${ready ? "primary" : ""}" data-a="restEnd">${$t("Hazırım")}</button>
   </div>`;
 }
 
@@ -244,67 +245,67 @@ function setStep(w, st, p) {
   const floorMove = T.floorChange(w, st, p);
   const after = T.stepAfter(w, st);
   const kicker =
-    (st.pi === "opt" ? "Zaman kalırsa" : (st.n > 1 ? "Süperset " : "Bölüm ") + pIdx + "/" + order.length) +
-    ` · Tur ${st.r}/${st.rounds}` +
-    (st.n > 1 ? ` · ${st.ii + 1}. hareket` : "");
+    (st.pi === "opt" ? $t("Zaman kalırsa") : (st.n > 1 ? $t("Süperset") : $t("Bölüm")) + " " + pIdx + "/" + order.length) +
+    " · " + $t("Tur {a}/{b}", { a: st.r, b: st.rounds }) +
+    (st.n > 1 ? " · " + $t("{n}. hareket", { n: st.ii + 1 }) : "");
   return html`<div class="step-card" data-key="step-${ex.id}">
     <div class="step-kicker">${kicker}</div>
     ${floorMove ? html`<div class="mt8">${badge(floorMove, "accent")}</div>` : ""}
     <h2 class="step-name">${T.exName(ex)}</h2>
-    <p class="step-meta">${ex.type === "bodyweight" ? "Vücut ağırlığı · " : ex.type === "assisted" ? "Yardımlı · " : ""}${p.repMin}–${p.repMax} tekrar${ex.floor ? " · " + T.FLOOR[ex.floor] : ""}</p>
+    <p class="step-meta">${ex.type === "bodyweight" ? $t("Vücut ağırlığı") + " · " : ex.type === "assisted" ? $t("Yardımlı") + " · " : ""}${$t("{a}–{b} tekrar", { a: p.repMin, b: p.repMax })}${ex.floor ? " · " + $t(T.FLOOR[ex.floor]) : ""}</p>
     ${ex.note ? html`<p class="note mt8">${ex.note}</p>` : ""}
-    <p class="step-last mt12">${perf ? html`Geçen sefer (${fd(perf.date)}): <span class="num">${fmtSets(perf.sets, ex)}</span>` : "Bu hareketi ilk kez kaydediyorsun."}</p>
+    <p class="step-last mt12">${perf ? html`${$t("Geçen sefer ({date}):", { date: fd(perf.date) })} <span class="num">${fmtSets(perf.sets, ex)}</span>` : $t("Bu hareketi ilk kez kaydediyorsun.")}</p>
     ${D.bumped && sg ? html`<div class="mt8">${badge(sg.text, "accent")}</div>` : ""}
     ${D.warnStep
-      ? html`<p class="note warn-note mt8">Geçen sefer tüm setler ${p.repMax} tekrardı, ama programda artış adımı ${n1(ex.step)} kg görünüyor; büyük ihtimalle yanlış girilmiş. Ağırlığı kendin seç, sonra Programı düzenle'den adımı düzelt (2,5 ya da 5 kg gibi).</p>`
+      ? html`<p class="note warn-note mt8">${$t("Geçen sefer tüm setler {n} tekrardı, ama programda artış adımı {s} kg görünüyor; büyük ihtimalle yanlış girilmiş. Ağırlığı kendin seç, sonra Programı düzenle'den adımı düzelt (2,5 ya da 5 kg gibi).", { n: p.repMax, s: n1(ex.step) })}</p>`
       : ""}
     <div class="${ex.type === "bodyweight" ? "" : "grid2"} mt16 steppers">
       ${ex.type === "bodyweight"
         ? ""
         : html`<div>
             <div class="stepper">
-              <button type="button" class="step-btn" data-a="trBump" data-f="kg" data-d="-1" aria-label="Ağırlık azalt">${icon("minus", 22)}</button>
+              <button type="button" class="step-btn" data-a="trBump" data-f="kg" data-d="-1" aria-label="${$t("Ağırlık azalt")}">${icon("minus", 22)}</button>
               <input class="step-val" inputmode="decimal" autocomplete="off" value="${D.kg === "" || D.kg == null ? "" : n1(D.kg)}" data-in="trDraft" data-f="kg" aria-label="${kgLabel(ex)}" placeholder="–" />
-              <button type="button" class="step-btn" data-a="trBump" data-f="kg" data-d="1" aria-label="Ağırlık artır">${icon("plus", 22)}</button>
+              <button type="button" class="step-btn" data-a="trBump" data-f="kg" data-d="1" aria-label="${$t("Ağırlık artır")}">${icon("plus", 22)}</button>
             </div>
-            <div class="step-unit">${kgLabel(ex)} · adım ${n1(ex.step || 5)}</div>
+            <div class="step-unit">${kgLabel(ex)} · ${$t("adım {v}", { v: n1(ex.step || 5) })}</div>
           </div>`}
       <div>
         <div class="stepper">
-          <button type="button" class="step-btn" data-a="trBump" data-f="reps" data-d="-1" aria-label="Tekrar azalt">${icon("minus", 22)}</button>
-          <input class="step-val" inputmode="numeric" autocomplete="off" value="${D.reps ?? ""}" data-in="trDraft" data-f="reps" aria-label="Tekrar" />
-          <button type="button" class="step-btn" data-a="trBump" data-f="reps" data-d="1" aria-label="Tekrar artır">${icon("plus", 22)}</button>
+          <button type="button" class="step-btn" data-a="trBump" data-f="reps" data-d="-1" aria-label="${$t("Tekrar azalt")}">${icon("minus", 22)}</button>
+          <input class="step-val" inputmode="numeric" autocomplete="off" value="${D.reps ?? ""}" data-in="trDraft" data-f="reps" aria-label="${$t("Tekrar")}" />
+          <button type="button" class="step-btn" data-a="trBump" data-f="reps" data-d="1" aria-label="${$t("Tekrar artır")}">${icon("plus", 22)}</button>
         </div>
-        <div class="step-unit">Tekrar</div>
+        <div class="step-unit">${$t("Tekrar")}</div>
       </div>
     </div>
-    <button type="button" class="btn primary block xl mt16" data-a="trSave">Seti kaydet</button>
+    <button type="button" class="btn primary block xl mt16" data-a="trSave">${$t("Seti kaydet")}</button>
     ${own.length
       ? html`<div class="chips mt16">
           ${own.map(
-            (s, i) => html`<button type="button" class="chip" data-a="setEdit" data-ex="${ex.id}" data-i="${i}">${i + 1}. set <span class="count num">${fmtSet(s, ex)}</span></button>`
+            (s, i) => html`<button type="button" class="chip" data-a="setEdit" data-ex="${ex.id}" data-i="${i}">${$t("{n}. set", { n: i + 1 })} <span class="count num">${fmtSet(s, ex)}</span></button>`
           )}
         </div>`
       : ""}
     <div class="step-tools mt16">
       ${st.pi !== "opt" && order.length > 1 && st.r === 1 && st.ii === 0 && !own.length
-        ? html`<button type="button" class="btn sm ghost" data-a="trLater" data-pi="${st.pi}">${icon("later", 18)}Sonraya bırak</button>`
+        ? html`<button type="button" class="btn sm ghost" data-a="trLater" data-pi="${st.pi}">${icon("later", 18)}${$t("Sonraya bırak")}</button>`
         : ""}
-      <button type="button" class="btn sm ghost" data-a="trSkip" data-ex="${ex.id}">${icon("skip", 18)}Hareketi atla</button>
+      <button type="button" class="btn sm ghost" data-a="trSkip" data-ex="${ex.id}">${icon("skip", 18)}${$t("Hareketi atla")}</button>
     </div>
-    ${after ? html`<p class="step-after">Sırada: ${after.kind === "set" ? T.exName(after.ex) + (after.r !== st.r ? ` · ${after.r}. tur` : "") : after.kind === "tread" ? "eğimli yürüyüş" : after.kind === "optAsk" ? "ek hareketler" : "bitiş"}</p>` : ""}
+    ${after ? html`<p class="step-after">${$t("Sırada:")} ${after.kind === "set" ? T.exName(after.ex) + (after.r !== st.r ? " · " + $t("{n}. tur", { n: after.r }) : "") : after.kind === "tread" ? $t("eğimli yürüyüş") : after.kind === "optAsk" ? $t("ek hareketler") : $t("bitiş")}</p>` : ""}
   </div>`;
 }
 
 function optStep(p) {
   const o = p.optional;
   return html`<div class="step-card" data-key="step-opt">
-    <div class="step-kicker">Ek bölüm</div>
-    <h2 class="step-name">${o.name || "Zaman kalırsa"}</h2>
-    <p class="step-meta">${o.items.map((i) => T.exName(i)).join(" + ")} · ${o.sets || 2} tur</p>
+    <div class="step-kicker">${$t("Ek bölüm")}</div>
+    <h2 class="step-name">${o.name || $t("Zaman kalırsa")}</h2>
+    <p class="step-meta">${o.items.map((i) => T.exName(i)).join(" + ")} · ${$t("{n} tur", { n: o.sets || 2 })}</p>
     <div class="btns mt24">
-      <button type="button" class="btn primary" data-a="trOpt" data-v="yes">Yapacağım</button>
-      <button type="button" class="btn" data-a="trOpt" data-v="no">Bugün yok</button>
+      <button type="button" class="btn primary" data-a="trOpt" data-v="yes">${$t("Yapacağım")}</button>
+      <button type="button" class="btn" data-a="trOpt" data-v="no">${$t("Bugün yok")}</button>
     </div>
   </div>`;
 }
@@ -315,24 +316,24 @@ function treadStep(p) {
   const v = S.ui.tread;
   const st = (f, label, unit, step) => html`<div>
     <div class="stepper sm">
-      <button type="button" class="step-btn" data-a="trTread" data-f="${f}" data-d="${-step}" aria-label="${label} azalt">${icon("minus", 20)}</button>
+      <button type="button" class="step-btn" data-a="trTread" data-f="${f}" data-d="${-step}" aria-label="${$t("{x} azalt", { x: label })}">${icon("minus", 20)}</button>
       <input class="step-val" inputmode="decimal" value="${n1(v[f])}" data-in="trTreadIn" data-f="${f}" aria-label="${label}" />
-      <button type="button" class="step-btn" data-a="trTread" data-f="${f}" data-d="${step}" aria-label="${label} artır">${icon("plus", 20)}</button>
+      <button type="button" class="step-btn" data-a="trTread" data-f="${f}" data-d="${step}" aria-label="${$t("{x} artır", { x: label })}">${icon("plus", 20)}</button>
     </div>
     <div class="step-unit">${label}${unit ? " · " + unit : ""}</div>
   </div>`;
   return html`<div class="step-card" data-key="step-tread">
-    <div class="step-kicker">Son bölüm</div>
-    <h2 class="step-name">Eğimli yürüyüş</h2>
+    <div class="step-kicker">${$t("Son bölüm")}</div>
+    <h2 class="step-name">${$t("Eğimli yürüyüş")}</h2>
     <p class="note mt8">${ts.text}</p>
-    ${ts.sug ? html`<button type="button" class="btn sm mt12" data-a="trTreadSug">Öneriyi uygula</button>` : ""}
-    <div class="grid3 mt16">${st("min", "Süre", "dk", 5)}${st("incline", "Eğim", "", 0.5)}${st("speed", "Hız", "km/s", 0.5)}</div>
+    ${ts.sug ? html`<button type="button" class="btn sm mt12" data-a="trTreadSug">${$t("Öneriyi uygula")}</button>` : ""}
+    <div class="grid3 mt16">${st("min", $t("Süre"), $t("dk"), 5)}${st("incline", $t("Eğim"), "", 0.5)}${st("speed", $t("Hız"), "km/s", 0.5)}</div>
     ${S.settings.bantUrl && /^https:\/\//.test(S.settings.bantUrl)
-      ? html`<a class="btn sm ghost mt12" href="${S.settings.bantUrl}" target="_blank" rel="noopener">${icon("link", 16)}Bant videosu</a>`
+      ? html`<a class="btn sm ghost mt12" href="${S.settings.bantUrl}" target="_blank" rel="noopener">${icon("link", 16)}${$t("Bant videosu")}</a>`
       : ""}
     <div class="btns mt16">
-      <button type="button" class="btn primary" data-a="trTreadSave">Kaydet</button>
-      <button type="button" class="btn" data-a="trTreadSkip">Bugün yok</button>
+      <button type="button" class="btn primary" data-a="trTreadSave">${$t("Kaydet")}</button>
+      <button type="button" class="btn" data-a="trTreadSkip">${$t("Bugün yok")}</button>
     </div>
   </div>`;
 }
@@ -340,10 +341,10 @@ function treadStep(p) {
 function finishStep(w) {
   const c = T.setCounts(w);
   return html`<div class="step-card" data-key="step-finish">
-    <div class="step-kicker">Bitiş</div>
-    <h2 class="step-name">Hepsi bu kadar</h2>
-    <p class="step-meta num">${c.done} set${w.treadmill ? ` · bant ${w.treadmill.min} dk` : ""}</p>
-    <button type="button" class="btn primary block xl mt24" data-a="trFinish">Antrenmanı bitir</button>
+    <div class="step-kicker">${$t("Bitiş")}</div>
+    <h2 class="step-name">${$t("Hepsi bu kadar")}</h2>
+    <p class="step-meta num">${c.done} set${w.treadmill ? " · " + $t("bant {m} dk", { m: w.treadmill.min }) : ""}</p>
+    <button type="button" class="btn primary block xl mt24" data-a="trFinish">${$t("Antrenmanı bitir")}</button>
   </div>`;
 }
 
@@ -360,18 +361,18 @@ function session() {
   else body = finishStep(w);
   return html`<div class="screen session">
     <div class="session-top">
-      <button type="button" class="icon-btn" data-a="trMenu" aria-label="Genel bakış">${icon("list", 22)}</button>
+      <button type="button" class="icon-btn" data-a="trMenu" aria-label="${$t("Genel bakış")}">${icon("list", 22)}</button>
       <div class="session-title">
-        <span>${w.day} günü</span>
+        <span>${$t("{d} günü", { d: w.day })}</span>
         <span class="muted num">${c.done}/${c.total} set</span>
       </div>
-      <a class="icon-btn" href="#bugun" aria-label="Bugün ekranına dön">${icon("x", 22)}</a>
+      <a class="icon-btn" href="#bugun" aria-label="${$t("Bugün ekranına dön")}">${icon("x", 22)}</a>
     </div>
     <div class="bar mt8"><i style="transform:scaleX(${Math.round(pct * 1000) / 1000})"></i></div>
     ${restBanner()}
     ${body}
     ${S.settings.musicUrl && /^https:\/\//.test(S.settings.musicUrl)
-      ? html`<a class="btn sm ghost mt16" href="${S.settings.musicUrl}" target="_blank" rel="noopener">${icon("speaker", 16)}Müzik</a>`
+      ? html`<a class="btn sm ghost mt16" href="${S.settings.musicUrl}" target="_blank" rel="noopener">${icon("speaker", 16)}${$t("Müzik")}</a>`
       : ""}
   </div>`;
 }
@@ -381,7 +382,7 @@ function session() {
 function manualView() {
   const M = S.ui.manual;
   if (!M) {
-    return html`<div class="screen">${head({ back: { href: "#antrenman", label: "Antrenman" }, title: "Geçmiş antrenman" })}${empty("Taslak yok.")}</div>`;
+    return html`<div class="screen">${head({ back: { href: "#antrenman", label: $t("Antrenman") }, title: $t("Geçmiş antrenman") })}${empty($t("Taslak yok."))}</div>`;
   }
   const p = T.programById(M.programId);
   const { pairs, opt, other } = T.manualParts(M, p);
@@ -390,48 +391,48 @@ function manualView() {
     const rows = T.manualRows(M, it);
     const bw = it.type === "bodyweight";
     return html`<div class="man-ex" data-key="me-${it.id}">
-      <div class="man-name">${T.exName(it)}${it.type === "assisted" ? html` <span class="faint">· yardım kg</span>` : ""}</div>
+      <div class="man-name">${T.exName(it)}${it.type === "assisted" ? html` <span class="faint">· ${$t("yardım kg")}</span>` : ""}</div>
       ${rows.map(
         (r, i) => html`<div class="man-row">
           <span class="man-i num">${i + 1}</span>
           ${bw ? "" : html`<input class="input num" inputmode="decimal" placeholder="kg" value="${r.kg}" data-in="manRow" data-ex="${it.id}" data-i="${i}" data-f="kg" />`}
-          <input class="input num" inputmode="numeric" placeholder="tekrar" value="${r.reps}" data-in="manRow" data-ex="${it.id}" data-i="${i}" data-f="reps" />
+          <input class="input num" inputmode="numeric" placeholder="${$t("tekrar")}" value="${r.reps}" data-in="manRow" data-ex="${it.id}" data-i="${i}" data-f="reps" />
         </div>`
       )}
-      <button type="button" class="btn sm ghost" data-a="manAddSet" data-ex="${it.id}">${icon("plus", 16)}Set ekle</button>
+      <button type="button" class="btn sm ghost" data-a="manAddSet" data-ex="${it.id}">${icon("plus", 16)}${$t("Set ekle")}</button>
     </div>`;
   };
   return html`<div class="screen manual">
-    ${head({ back: { href: "#antrenman", label: "Antrenman" }, title: M.id ? "Kaydı düzenle" : "Geçmiş antrenman" })}
+    ${head({ back: { href: "#antrenman", label: $t("Antrenman") }, title: M.id ? $t("Kaydı düzenle") : $t("Geçmiş antrenman") })}
     <div class="card">
       <div class="grid2">
-        <div class="field"><label>Tarih</label><input class="input" type="date" max="${today()}" value="${M.date}" data-in="manField" data-f="date" /></div>
-        <div class="field"><label>Toplam süre (dk)</label><input class="input num" inputmode="numeric" placeholder="örn. 65" value="${M.dur}" data-in="manField" data-f="dur" /></div>
+        <div class="field"><label>${$t("Tarih")}</label><input class="input" type="date" max="${today()}" value="${M.date}" data-in="manField" data-f="date" /></div>
+        <div class="field"><label>${$t("Toplam süre (dk)")}</label><input class="input num" inputmode="numeric" placeholder="${$t("örn. 65")}" value="${M.dur}" data-in="manField" data-f="dur" /></div>
       </div>
-      ${keys.length > 1 ? html`<div class="field mt16"><label>Gün</label>${seg(keys.map((k) => [k, k + " günü"]), M.day, "manDay")}</div>` : ""}
+      ${keys.length > 1 ? html`<div class="field mt16"><label>${$t("Gün")}</label>${seg(keys.map((k) => [k, $t("{d} günü", { d: k })]), M.day, "manDay")}</div>` : ""}
     </div>
     ${pairs.map(
       (pr, i) => html`<div class="card mt12" data-key="mp-${M.day}-${i}">
-        <div class="card-label">${pr.items.length > 1 ? "Süperset" : "Bölüm"} ${i + 1}</div>
+        <div class="card-label">${pr.items.length > 1 ? $t("Süperset") : $t("Bölüm")} ${i + 1}</div>
         ${pr.items.map(exBlock)}
       </div>`
     )}
-    ${opt.length ? html`<div class="card mt12"><div class="card-label">${p.optional.name || "Zaman kalırsa"}</div>${opt.map(exBlock)}</div>` : ""}
-    ${other.length ? html`<div class="card mt12"><div class="card-label">Programda olmayan hareketler</div>${other.map(exBlock)}</div>` : ""}
+    ${opt.length ? html`<div class="card mt12"><div class="card-label">${p.optional.name || $t("Zaman kalırsa")}</div>${opt.map(exBlock)}</div>` : ""}
+    ${other.length ? html`<div class="card mt12"><div class="card-label">${$t("Programda olmayan hareketler")}</div>${other.map(exBlock)}</div>` : ""}
     <div class="card mt12">
-      <div class="card-label">Eğimli yürüyüş</div>
+      <div class="card-label">${$t("Eğimli yürüyüş")}</div>
       <div class="grid3 mt12">
-        <div class="field"><label>Süre (dk)</label><input class="input num" inputmode="decimal" value="${M.tread.min}" data-in="manTread" data-f="min" /></div>
-        <div class="field"><label>Eğim</label><input class="input num" inputmode="decimal" value="${M.tread.incline}" data-in="manTread" data-f="incline" /></div>
-        <div class="field"><label>Hız</label><input class="input num" inputmode="decimal" value="${M.tread.speed}" data-in="manTread" data-f="speed" /></div>
+        <div class="field"><label>${$t("Süre (dk)")}</label><input class="input num" inputmode="decimal" value="${M.tread.min}" data-in="manTread" data-f="min" /></div>
+        <div class="field"><label>${$t("Eğim")}</label><input class="input num" inputmode="decimal" value="${M.tread.incline}" data-in="manTread" data-f="incline" /></div>
+        <div class="field"><label>${$t("Hız")}</label><input class="input num" inputmode="decimal" value="${M.tread.speed}" data-in="manTread" data-f="speed" /></div>
       </div>
     </div>
     ${err(S.ui.manErr)}
     <div class="btns mt16">
-      <button type="button" class="btn primary" data-a="manSave">Kaydet</button>
-      <button type="button" class="btn" data-a="manCancel">Vazgeç</button>
+      <button type="button" class="btn primary" data-a="manSave">${$t("Kaydet")}</button>
+      <button type="button" class="btn" data-a="manCancel">${$t("Vazgeç")}</button>
     </div>
-    ${M.id ? html`<button type="button" class="btn ghost danger block mt8" data-a="histDelete" data-id="${M.id}">Bu kaydı sil</button>` : ""}
+    ${M.id ? html`<button type="button" class="btn ghost danger block mt8" data-a="histDelete" data-id="${M.id}">${$t("Bu kaydı sil")}</button>` : ""}
   </div>`;
 }
 
@@ -439,83 +440,83 @@ function manualView() {
 
 function editorView() {
   const E = S.ui.editor;
-  if (!E) return html`<div class="screen">${head({ back: { href: "#antrenman", label: "Antrenman" }, title: "Program" })}${empty("Taslak yok.")}</div>`;
+  if (!E) return html`<div class="screen">${head({ back: { href: "#antrenman", label: $t("Antrenman") }, title: $t("Program") })}${empty($t("Taslak yok."))}</div>`;
   const { P, G } = E;
   const keys = T.dayKeys(P);
   const itemRow = (it, d, pi, i) => html`<div class="pe-item" data-key="pe-${it.id}">
     <div class="row">
-      <input class="input grow" placeholder="Hareket adı" value="${it.name}" data-in="peField" data-d="${d}" data-p="${pi}" data-i="${i}" data-f="name" />
-      <button type="button" class="icon-btn" data-a="peUp" data-d="${d}" data-p="${pi}" data-i="${i}" aria-label="Yukarı taşı">${icon("chevL", 18, "rot90")}</button>
-      <button type="button" class="icon-btn" data-a="peDel" data-d="${d}" data-p="${pi}" data-i="${i}" aria-label="Sil">${icon("trash", 18)}</button>
+      <input class="input grow" placeholder="${$t("Hareket adı")}" value="${it.name}" data-in="peField" data-d="${d}" data-p="${pi}" data-i="${i}" data-f="name" />
+      <button type="button" class="icon-btn" data-a="peUp" data-d="${d}" data-p="${pi}" data-i="${i}" aria-label="${$t("Yukarı taşı")}">${icon("chevL", 18, "rot90")}</button>
+      <button type="button" class="icon-btn" data-a="peDel" data-d="${d}" data-p="${pi}" data-i="${i}" aria-label="${$t("Sil")}">${icon("trash", 18)}</button>
     </div>
     <div class="grid2 mt8">
-      <label class="mini">Tür
+      <label class="mini">${$t("Tür")}
         <select class="input" data-ch="peField" data-d="${d}" data-p="${pi}" data-i="${i}" data-f="type">
-          ${T.EX_TYPES.map(([v, l]) => html`<option value="${v}" ${(it.type || "weight") === v ? raw("selected") : ""}>${l}</option>`)}
+          ${T.EX_TYPES.map(([v, l]) => html`<option value="${v}" ${(it.type || "weight") === v ? raw("selected") : ""}>${$t(l)}</option>`)}
         </select>
       </label>
-      <label class="mini">Kat
+      <label class="mini">${$t("Kat")}
         <select class="input" data-ch="peField" data-d="${d}" data-p="${pi}" data-i="${i}" data-f="floor">
-          <option value="">Belirtilmedi</option>
-          <option value="1" ${+it.floor === 1 ? raw("selected") : ""}>Alt kat</option>
-          <option value="2" ${+it.floor === 2 ? raw("selected") : ""}>Üst kat</option>
+          <option value="">${$t("Belirtilmedi")}</option>
+          <option value="1" ${+it.floor === 1 ? raw("selected") : ""}>${$t("Alt kat")}</option>
+          <option value="2" ${+it.floor === 2 ? raw("selected") : ""}>${$t("Üst kat")}</option>
         </select>
       </label>
     </div>
     ${it.type === "bodyweight"
       ? ""
       : html`<div class="grid2 mt8">
-          <label class="mini">Artış adımı (kg)
+          <label class="mini">${$t("Artış adımı (kg)")}
             <input class="input num" inputmode="decimal" value="${it.step ?? 5}" data-in="peField" data-d="${d}" data-p="${pi}" data-i="${i}" data-f="step" data-live />
           </label>
           <span></span>
         </div>
-        ${+it.step > 10 ? html`<p class="note warn-note mt8">${n1(it.step)} kg tek seferde büyük bir artış; ağırlık yerine adım mı yazıldı? Genelde 2,5 ya da 5 kg.</p>` : ""}`}
-    <input class="input mt8" placeholder="Not (isteğe bağlı)" value="${it.note || ""}" data-in="peField" data-d="${d}" data-p="${pi}" data-i="${i}" data-f="note" />
+        ${+it.step > 10 ? html`<p class="note warn-note mt8">${$t("{v} kg tek seferde büyük bir artış; ağırlık yerine adım mı yazıldı? Genelde 2,5 ya da 5 kg.", { v: n1(it.step) })}</p>` : ""}`}
+    <input class="input mt8" placeholder="${$t("Not (isteğe bağlı)")}" value="${it.note || ""}" data-in="peField" data-d="${d}" data-p="${pi}" data-i="${i}" data-f="note" />
   </div>`;
   const num2 = (label, f) => html`<div class="field"><label>${label}</label><input class="input num" inputmode="numeric" value="${G[f] ?? ""}" data-in="peG" data-f="${f}" /></div>`;
   return html`<div class="screen editor">
-    ${head({ back: { href: "#antrenman", label: "Antrenman" }, title: "Programı düzenle" })}
+    ${head({ back: { href: "#antrenman", label: $t("Antrenman") }, title: $t("Programı düzenle") })}
     <div class="card">
-      <div class="field"><label>Program adı</label><input class="input" maxlength="40" placeholder="Örn. Tam vücut" value="${P.name || ""}" data-in="peTop" data-f="name" /></div>
-      <div class="grid2 mt12">${num2("1. hafta set", "s1")}${num2("Sonraki haftalar set", "s2")}</div>
-      <div class="grid2 mt12">${num2("Tekrar (en az)", "repMin")}${num2("Tekrar (en çok)", "repMax")}</div>
-      <div class="grid2 mt12">${num2("Dinlenme (sn, en az)", "rest0")}${num2("Dinlenme (sn, en çok)", "rest1")}</div>
+      <div class="field"><label>${$t("Program adı")}</label><input class="input" maxlength="40" placeholder="${$t("Örn. Tam vücut")}" value="${P.name || ""}" data-in="peTop" data-f="name" /></div>
+      <div class="grid2 mt12">${num2($t("1. hafta set"), "s1")}${num2($t("Sonraki haftalar set"), "s2")}</div>
+      <div class="grid2 mt12">${num2($t("Tekrar (en az)"), "repMin")}${num2($t("Tekrar (en çok)"), "repMax")}</div>
+      <div class="grid2 mt12">${num2($t("Dinlenme (sn, en az)"), "rest0")}${num2($t("Dinlenme (sn, en çok)"), "rest1")}</div>
     </div>
     ${keys.map(
       (k) => html`<div class="card mt12" data-key="pd-${k}">
-        <div class="spread"><div class="card-title">${k} günü</div>
-          ${keys.length > 1 ? html`<button type="button" class="btn sm ghost danger" data-a="peDelDay" data-d="${k}">Günü sil</button>` : ""}
+        <div class="spread"><div class="card-title">${$t("{d} günü", { d: k })}</div>
+          ${keys.length > 1 ? html`<button type="button" class="btn sm ghost danger" data-a="peDelDay" data-d="${k}">${$t("Günü sil")}</button>` : ""}
         </div>
         ${P.days[k].pairs.map(
           (pr, pi) => html`<div class="pe-pair mt12" data-key="pp-${k}-${pi}">
-            <div class="spread"><span class="card-label">${pr.items.length > 1 ? "Süperset" : "Bölüm"} ${pi + 1}</span>
+            <div class="spread"><span class="card-label">${pr.items.length > 1 ? $t("Süperset") : $t("Bölüm")} ${pi + 1}</span>
               <span class="row">
-                <button type="button" class="icon-btn" data-a="pePairUp" data-d="${k}" data-p="${pi}" aria-label="Bölümü yukarı taşı">${icon("chevL", 18, "rot90")}</button>
-                <button type="button" class="icon-btn" data-a="pePairDel" data-d="${k}" data-p="${pi}" aria-label="Bölümü sil">${icon("trash", 18)}</button>
+                <button type="button" class="icon-btn" data-a="pePairUp" data-d="${k}" data-p="${pi}" aria-label="${$t("Bölümü yukarı taşı")}">${icon("chevL", 18, "rot90")}</button>
+                <button type="button" class="icon-btn" data-a="pePairDel" data-d="${k}" data-p="${pi}" aria-label="${$t("Bölümü sil")}">${icon("trash", 18)}</button>
               </span>
             </div>
             ${pr.items.map((it, i) => itemRow(it, k, pi, i))}
-            <button type="button" class="btn sm ghost" data-a="peAdd" data-d="${k}" data-p="${pi}">${icon("plus", 16)}Bu bölüme hareket ekle</button>
+            <button type="button" class="btn sm ghost" data-a="peAdd" data-d="${k}" data-p="${pi}">${icon("plus", 16)}${$t("Bu bölüme hareket ekle")}</button>
           </div>`
         )}
-        <button type="button" class="btn sm mt12" data-a="pePairAdd" data-d="${k}">${icon("plus", 16)}Bölüm ekle</button>
+        <button type="button" class="btn sm mt12" data-a="pePairAdd" data-d="${k}">${icon("plus", 16)}${$t("Bölüm ekle")}</button>
       </div>`
     )}
     <div class="card mt12">
-      <div class="card-title">${(P.optional && P.optional.name) || "Zaman kalırsa"}</div>
+      <div class="card-title">${(P.optional && P.optional.name) || $t("Zaman kalırsa")}</div>
       ${((P.optional || {}).items || []).map((it, i) => itemRow(it, "opt", 0, i))}
-      <button type="button" class="btn sm mt12" data-a="peAdd" data-d="opt" data-p="0">${icon("plus", 16)}Ek hareket ekle</button>
+      <button type="button" class="btn sm mt12" data-a="peAdd" data-d="opt" data-p="0">${icon("plus", 16)}${$t("Ek hareket ekle")}</button>
     </div>
     <div class="card mt12"><div class="li">
-      <span class="li-main"><span class="li-title">Sonda eğimli yürüyüş</span><span class="li-sub">Koşu bandında süre, eğim ve hız kaydı; haftalık tek değişken önerisi</span></span>
-      ${switchBtn(!!P.treadmill, "peTread", {}, "Sonda eğimli yürüyüş")}
+      <span class="li-main"><span class="li-title">${$t("Sonda eğimli yürüyüş")}</span><span class="li-sub">${$t("Koşu bandında süre, eğim ve hız kaydı; haftalık tek değişken önerisi")}</span></span>
+      ${switchBtn(!!P.treadmill, "peTread", {}, $t("Sonda eğimli yürüyüş"))}
     </div></div>
-    ${keys.length < 8 ? html`<button type="button" class="btn ghost block mt12" data-a="peDayAdd">${icon("plus", 16)}Yeni gün ekle</button>` : ""}
+    ${keys.length < 8 ? html`<button type="button" class="btn ghost block mt12" data-a="peDayAdd">${icon("plus", 16)}${$t("Yeni gün ekle")}</button>` : ""}
     ${err(S.ui.peErr)}
     <div class="btns mt16">
-      <button type="button" class="btn primary" data-a="peSave">Kaydet</button>
-      <button type="button" class="btn" data-a="peCancel">Vazgeç</button>
+      <button type="button" class="btn primary" data-a="peSave">${$t("Kaydet")}</button>
+      <button type="button" class="btn" data-a="peCancel">${$t("Vazgeç")}</button>
     </div>
   </div>`;
 }
@@ -523,7 +524,7 @@ function editorView() {
 /* ================= view ================= */
 
 function view(route) {
-  if (!isLoaded("programs", "workouts")) return html`<div class="screen">${head({ title: "Antrenman" })}<div class="card skel"></div></div>`;
+  if (!isLoaded("programs", "workouts")) return html`<div class="screen">${head({ title: $t("Antrenman") })}<div class="card skel"></div></div>`;
   if (S.cur) return session();
   if (route.sub === "elle") return manualView();
   if (route.sub === "program") return editorView();
@@ -537,51 +538,51 @@ registerView("antrenman", view);
 registerSheet("hist", {
   title: (sh) => {
     const w = S.workouts.find((x) => x.id === sh.id);
-    return w ? `${fdDay(w.date)} · ${w.day} günü` : "Antrenman";
+    return w ? `${fdDay(w.date)} · ${$t("{d} günü", { d: w.day })}` : $t("Antrenman");
   },
   render(sh) {
     const w = S.workouts.find((x) => x.id === sh.id);
-    if (!w) return empty("Kayıt bulunamadı.");
+    if (!w) return empty($t("Kayıt bulunamadı."));
     const p = T.programById(w.programId);
     const items = T.allItems(p);
     const m = T.wMin(w);
-    return html`<p class="muted">${T.loggedSets(w)} set${m ? " · " + m + " dk" : ""}${w.manual ? " · elle girildi" : ""}</p>
+    return html`<p class="muted">${T.loggedSets(w)} set${m ? " · " + $t("{m} dk", { m }) : ""}${w.manual ? " · " + $t("elle girildi") : ""}</p>
       <div class="list mt12">
         ${Object.entries(w.log || {}).map(
           ([id, ss]) => html`<div class="li"><span class="li-main"><span class="li-title">${T.exName(items[id] || { name: id })}</span><span class="li-sub num">${fmtSets(ss, items[id])}</span></span></div>`
         )}
         ${w.treadmill
-          ? html`<div class="li"><span class="li-main"><span class="li-title">Eğimli yürüyüş</span><span class="li-sub num">${w.treadmill.min} dk · eğim ${n1(w.treadmill.incline)} · hız ${n1(w.treadmill.speed)}</span></span></div>`
+          ? html`<div class="li"><span class="li-main"><span class="li-title">${$t("Eğimli yürüyüş")}</span><span class="li-sub num">${$t("{m} dk · eğim {i} · hız {s}", { m: w.treadmill.min, i: n1(w.treadmill.incline), s: n1(w.treadmill.speed) })}</span></span></div>`
           : ""}
       </div>
       <div class="sheet-actions">
-        <button type="button" class="btn" data-a="histEdit" data-id="${w.id}">Düzenle</button>
-        <button type="button" class="btn ghost danger" data-a="histDelete" data-id="${w.id}">Sil</button>
+        <button type="button" class="btn" data-a="histEdit" data-id="${w.id}">${$t("Düzenle")}</button>
+        <button type="button" class="btn ghost danger" data-a="histDelete" data-id="${w.id}">${$t("Sil")}</button>
       </div>`;
   },
 });
 
 registerSheet("setEdit", {
-  title: "Seti düzenle",
+  title: () => $t("Seti düzenle"),
   render(sh) {
     const s = ((S.cur && S.cur.log[sh.ex]) || [])[sh.i];
-    if (!s) return empty("Set bulunamadı.");
+    if (!s) return empty($t("Set bulunamadı."));
     const p = T.programById(S.cur.programId);
     const it = T.allItems(p)[sh.ex] || {};
-    return html`<p class="muted">${T.exName(it)} · ${sh.i + 1}. set</p>
+    return html`<p class="muted">${T.exName(it)} · ${$t("{n}. set", { n: sh.i + 1 })}</p>
       <div class="grid2 mt16">
         ${it.type === "bodyweight" ? "" : html`<div class="field"><label>${kgLabel(it)}</label><input class="input num" inputmode="decimal" value="${sh.form.kg}" data-in="form" data-f="kg" /></div>`}
-        <div class="field"><label>Tekrar</label><input class="input num" inputmode="numeric" value="${sh.form.reps}" data-in="form" data-f="reps" /></div>
+        <div class="field"><label>${$t("Tekrar")}</label><input class="input num" inputmode="numeric" value="${sh.form.reps}" data-in="form" data-f="reps" /></div>
       </div>
       <div class="sheet-actions">
-        <button type="button" class="btn primary" data-a="setEditSave">Kaydet</button>
-        <button type="button" class="btn ghost danger" data-a="setEditDel">Seti sil</button>
+        <button type="button" class="btn primary" data-a="setEditSave">${$t("Kaydet")}</button>
+        <button type="button" class="btn ghost danger" data-a="setEditDel">${$t("Seti sil")}</button>
       </div>`;
   },
 });
 
 registerSheet("trMenu", {
-  title: "Genel bakış",
+  title: () => $t("Genel bakış"),
   tall: false,
   render() {
     const w = S.cur;
@@ -596,49 +597,49 @@ registerSheet("trMenu", {
           const pr = pairs[pi];
           return html`<div class="li"><span class="li-main">
             <span class="li-title">${k + 1}. ${pr.items.map((it) => T.exName(it)).join(" + ")}</span>
-            <span class="li-sub num">${pr.items.map((it) => `${((w.log || {})[it.id] || []).length}/${w.skipped?.[it.id] ? "atlandı" : w.sets}`).join(" · ")}</span>
+            <span class="li-sub num">${pr.items.map((it) => `${((w.log || {})[it.id] || []).length}/${w.skipped?.[it.id] ? $t("atlandı") : w.sets}`).join(" · ")}</span>
           </span></div>`;
         })}
       </div>
       ${skipped.length
-        ? html`<div class="mt16"><div class="field-label">Atlanan hareketler</div><div class="chips mt8">
-            ${skipped.map((id) => html`<button type="button" class="chip" data-a="trUnskip" data-ex="${id}">${T.exName(items[id] || { name: id })} · geri al</button>`)}
+        ? html`<div class="mt16"><div class="field-label">${$t("Atlanan hareketler")}</div><div class="chips mt8">
+            ${skipped.map((id) => html`<button type="button" class="chip" data-a="trUnskip" data-ex="${id}">${T.exName(items[id] || { name: id })} · ${$t("geri al")}</button>`)}
           </div></div>`
         : ""}
       <div class="mt24">
         ${S.sheet && S.sheet.confirm
-          ? html`<p class="muted">Bu antrenmanın kayıtları silinir. Emin misin?</p>
-              <div class="btns mt12"><button type="button" class="btn danger" data-a="trCancelYes">Evet, iptal et</button><button type="button" class="btn" data-a="trCancelNo">Vazgeç</button></div>`
-          : html`<button type="button" class="btn ghost danger block" data-a="trCancelAsk">Antrenmanı iptal et</button>`}
+          ? html`<p class="muted">${$t("Bu antrenmanın kayıtları silinir. Emin misin?")}</p>
+              <div class="btns mt12"><button type="button" class="btn danger" data-a="trCancelYes">${$t("Evet, iptal et")}</button><button type="button" class="btn" data-a="trCancelNo">${$t("Vazgeç")}</button></div>`
+          : html`<button type="button" class="btn ghost danger block" data-a="trCancelAsk">${$t("Antrenmanı iptal et")}</button>`}
       </div>`;
   },
 });
 
 registerSheet("finDur", {
-  title: "Antrenman kaç dakika sürdü?",
+  title: () => $t("Antrenman kaç dakika sürdü?"),
   render(sh) {
-    return html`<p class="muted">Antrenman ${sh.open} dakikadır açık; büyük ihtimalle bitirmeyi unuttun. Gerçek süreyi yaz ya da boş bırak.</p>
-      <div class="field mt16"><label>Süre (dk)</label><input class="input num" inputmode="numeric" placeholder="örn. 65" value="${sh.form.v}" data-in="form" data-f="v" autofocus /></div>
+    return html`<p class="muted">${$t("Antrenman {n} dakikadır açık; büyük ihtimalle bitirmeyi unuttun. Gerçek süreyi yaz ya da boş bırak.", { n: sh.open })}</p>
+      <div class="field mt16"><label>${$t("Süre (dk)")}</label><input class="input num" inputmode="numeric" placeholder="${$t("örn. 65")}" value="${sh.form.v}" data-in="form" data-f="v" autofocus /></div>
       ${err(sh.err)}
-      <div class="sheet-actions"><button type="button" class="btn primary" data-a="trFinishDur">Bitir</button></div>`;
+      <div class="sheet-actions"><button type="button" class="btn primary" data-a="trFinishDur">${$t("Bitir")}</button></div>`;
   },
 });
 
 registerSheet("sched", {
-  title: "Antrenman düzeni",
+  title: () => $t("Antrenman düzeni"),
   render() {
     const p = T.activeProgram();
     if (!p) return "";
     const flex = T.isFlex(p);
     const td = T.trainDays(p);
-    return html`${seg([["flex", "Esnek"], ["fixed", "Sabit günler"]], flex ? "flex" : "fixed", "schedSet")}
-      <p class="note mt12">${flex ? "Haftalık hedef sayısı var, gün sabit değil. Listeler (A, B) sırayla gelir." : "Seçtiğin günler antrenman günü sayılır; o günler hatırlatılır."}</p>
+    return html`${seg([["flex", $t("Esnek")], ["fixed", $t("Sabit günler")]], flex ? "flex" : "fixed", "schedSet")}
+      <p class="note mt12">${flex ? $t("Haftalık hedef sayısı var, gün sabit değil. Listeler (A, B) sırayla gelir.") : $t("Seçtiğin günler antrenman günü sayılır; o günler hatırlatılır.")}</p>
       ${flex
-        ? html`<div class="field mt16"><label>Haftada kaç antrenman?</label>
+        ? html`<div class="field mt16"><label>${$t("Haftada kaç antrenman?")}</label>
             <div class="chips">${[1, 2, 3, 4, 5, 6].map((n) => html`<button type="button" class="chip" aria-pressed="${T.perWeek(p) === n}" data-a="perWeekSet" data-n="${n}">${n}</button>`)}</div></div>`
-        : html`<div class="field mt16"><label>Günler</label>
+        : html`<div class="field mt16"><label>${$t("Günler")}</label>
             <div class="chips">${[1, 2, 3, 4, 5, 6, 0].map((g) => html`<button type="button" class="chip" aria-pressed="${td.includes(g)}" data-a="trainDay" data-g="${g}">${TR_DAY[g]}</button>`)}</div></div>`}
-      <div class="sheet-actions"><button type="button" class="btn primary" data-a="sheetClose">Tamam</button></div>`;
+      <div class="sheet-actions"><button type="button" class="btn primary" data-a="sheetClose">${$t("Tamam")}</button></div>`;
   },
 });
 
@@ -682,7 +683,7 @@ registerActions({
   trSkip(el) {
     const id = el.dataset.ex;
     T.skipEx(id);
-    toast("Hareket atlandı", { undo: () => T.unskip(id) });
+    toast($t("Hareket atlandı"), { undo: () => T.unskip(id) });
   },
   trUnskip(el) {
     T.unskip(el.dataset.ex);
@@ -690,7 +691,7 @@ registerActions({
   trLater(el) {
     const before = S.cur.pairOrder.slice();
     T.pairLater(+el.dataset.pi);
-    toast("Bu bölüm sona alındı", {
+    toast($t("Bu bölüm sona alındı"), {
       undo: () => {
         S.cur.pairOrder = before;
         T.saveCur();
@@ -735,7 +736,7 @@ registerActions({
     let dm = null;
     if (raw0 !== "") {
       dm = num(raw0);
-      if (dm == null || dm < 1 || dm > 600) return patchSheet({ err: "Süreyi dakika olarak yaz, örn. 65." });
+      if (dm == null || dm < 1 || dm > 600) return patchSheet({ err: $t("Süreyi dakika olarak yaz, örn. 65.") });
     }
     closeSheet();
     T.finishWorkout(dm == null ? null : Math.round(dm));
@@ -757,7 +758,7 @@ registerActions({
   trCancelYes() {
     closeSheet();
     T.cancelWorkout();
-    toast("Antrenman iptal edildi");
+    toast($t("Antrenman iptal edildi"));
   },
   restEnd() {
     T.endRest();
@@ -797,10 +798,10 @@ registerActions({
       S.ui.manual = null;
       go("antrenman");
     }
-    toast("Antrenman kaydı silindi", { undo: () => T.restoreWorkout(w) });
+    toast($t("Antrenman kaydı silindi"), { undo: () => T.restoreWorkout(w) });
   },
   manualNew() {
-    if (S.cur) return toast("Önce devam eden antrenmanı bitir.", { kind: "error" });
+    if (S.cur) return toast($t("Önce devam eden antrenmanı bitir."), { kind: "error" });
     S.ui.manual = T.manualNew();
     S.ui.manErr = null;
     go("antrenman", "elle");
@@ -822,7 +823,7 @@ registerActions({
     }
     S.ui.manual = null;
     S.ui.manErr = null;
-    toast("Antrenman kaydedildi");
+    toast($t("Antrenman kaydedildi"));
     go("antrenman");
   },
   manCancel() {
@@ -830,7 +831,7 @@ registerActions({
     go("antrenman");
   },
   editorOpen() {
-    if (S.cur) return toast("Önce devam eden antrenmanı bitir ya da iptal et.", { kind: "error" });
+    if (S.cur) return toast($t("Önce devam eden antrenmanı bitir ya da iptal et."), { kind: "error" });
     S.ui.editor = T.editorDraft();
     S.ui.peErr = null;
     go("antrenman", "program");
@@ -913,7 +914,7 @@ registerActions({
     }
     S.ui.editor = null;
     S.ui.peErr = null;
-    toast("Program kaydedildi");
+    toast($t("Program kaydedildi"));
     go("antrenman");
   },
   peCancel() {

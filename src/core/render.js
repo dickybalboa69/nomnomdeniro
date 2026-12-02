@@ -7,6 +7,7 @@
 
 import { S, setInvalidator } from "./state.js";
 import { morph, $ } from "./dom.js";
+import { $t } from "./i18n.js";
 
 const views = {};
 const actions = {};
@@ -147,7 +148,7 @@ export function renderNow() {
     console.error(e);
     const main = $("#view");
     if (main)
-      main.innerHTML = `<div class="crash"><h2>Bir şey ters gitti</h2><p>Sayfayı yenile. Kayıtların güvende.</p><pre>${String(
+      main.innerHTML = `<div class="crash"><h2>${$t("Bir şey ters gitti")}</h2><p>${$t("Sayfayı yenile. Kayıtların güvende.")}</p><pre>${String(
         (e && e.message) || e
       ).replace(/[<>&]/g, "")}</pre></div>`;
   } finally {

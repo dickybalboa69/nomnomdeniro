@@ -10,19 +10,20 @@ import { S, invalidate } from "../core/state.js";
 import { writeDoc, saveSettings } from "../core/db.js";
 import { clone, today, isWeekend, toMin, fromMin, nowHM, addDays, mondayOf, diffDays } from "../core/time.js";
 import { calFlag } from "./calendar.js";
+import { $t, $tk } from "../core/i18n.js";
 
 export const STATUS = {
-  ate: { label: "Plana uygun", tone: "good" },
-  equiv: { label: "Muadil yedim", tone: "good" },
-  different: { label: "Plan dışı", tone: "warn" },
-  skipped: { label: "Atladım", tone: "idle" },
+  ate: { get label() { return $t("Plana uygun"); }, tone: "good" },
+  equiv: { get label() { return $t("Muadil yedim"); }, tone: "good" },
+  different: { get label() { return $t("Plan dışı"); }, tone: "warn" },
+  skipped: { get label() { return $t("Atladım"); }, tone: "idle" },
 };
 export const STATUS_ORDER = ["ate", "equiv", "different", "skipped"];
 export const REASONS = [
-  ["disari", "Dışarıdaydım"],
-  ["unuttum", "Yanıma almayı unuttum"],
-  ["bulamadim", "Listedekini bulamadım"],
-  ["diger", "Diğer"],
+  ["disari", $tk("Dışarıdaydım")],
+  ["unuttum", $tk("Yanıma almayı unuttum")],
+  ["bulamadim", $tk("Listedekini bulamadım")],
+  ["diger", $tk("Diğer")],
 ];
 export const mealOk = (e) => !!e && (e.status === "ate" || e.status === "equiv");
 
@@ -38,7 +39,7 @@ export function listOf(date) {
   return l === "weekday" || l === "weekend" ? l : isWeekend(date) ? "weekend" : "weekday";
 }
 export const listLabel = (p, k) =>
-  (p && p.labels && p.labels[k]) || (k === "weekend" ? "Hafta sonu listesi" : "Hafta içi listesi");
+  (p && p.labels && p.labels[k]) || (k === "weekend" ? $t("Hafta sonu listesi") : $t("Hafta içi listesi"));
 export function mealsFor(date) {
   const p = activePlan(date);
   if (!p) return [];
@@ -189,13 +190,13 @@ export function adherence(from, to) {
 
 export const DRINKS = [
   ["americano", "Americano"],
-  ["filtre", "Filtre kahve"],
-  ["turk", "Türk kahvesi"],
-  ["cay", "Çay"],
+  ["filtre", $tk("Filtre kahve")],
+  ["turk", $tk("Türk kahvesi")],
+  ["cay", $tk("Çay")],
   ["soda", "Soda"],
 ];
 export const COFFEE = ["americano", "filtre", "turk"];
-export const drinkLabel = (k) => (DRINKS.find((d) => d[0] === k) || [k, k])[1];
+export const drinkLabel = (k) => $t((DRINKS.find((d) => d[0] === k) || [k, k])[1]);
 
 export const intakeOf = (d) => S.intake[d] || { date: d, water: 0, americano: 0, filtre: 0, lastCoffee: "" };
 export const customDrinks = () => (Array.isArray(S.settings.drinks) ? S.settings.drinks : []);
@@ -274,14 +275,14 @@ export function ensureCustomDrink(raw) {
     .trim()
     .replace(/\s+/g, " ")
     .slice(0, 24);
-  if (!n) return { error: "İçeceğin adını yaz." };
+  if (!n) return { error: $t("İçeceğin adını yaz.") };
   const lower = n.toLocaleLowerCase("tr");
-  const std = DRINKS.find((d) => d[1].toLocaleLowerCase("tr") === lower);
+  const std = DRINKS.find((d) => d[1].toLocaleLowerCase("tr") === lower || $t(d[1]).toLocaleLowerCase("tr") === lower);
   if (std) return { key: std[0] };
   const list = customDrinks().slice(),
     ex = list.find((v) => v.toLocaleLowerCase("tr") === lower);
   if (ex) return { name: ex };
-  if (list.length >= 10) return { error: "En fazla 10 özel içecek tutuluyor. Önce birini listeden kaldır." };
+  if (list.length >= 10) return { error: $t("En fazla 10 özel içecek tutuluyor. Önce birini listeden kaldır.") };
   list.push(n);
   saveSettings({ drinks: list });
   return { name: n };
@@ -337,7 +338,7 @@ export function planDraft(mode) {
   if (!cur || mode === "blank")
     return {
       id: null,
-      title: "Beslenme planım",
+      title: $t("Beslenme planım"),
       by: "",
       validFrom: today(),
       listNote: "",
@@ -365,7 +366,7 @@ export function planDraft(mode) {
 
 /** Validate and save a plan draft. Returns an error message or null. */
 export function savePlan(D) {
-  if (!RE_YMD.test(D.validFrom || "")) return "Geçerlilik tarihini seç.";
+  if (!RE_YMD.test(D.validFrom || "")) return $t("Geçerlilik tarihini seç.");
   const fix = (ms, which) => {
     const out = [];
     for (const m of ms) {
@@ -383,30 +384,30 @@ export function savePlan(D) {
         })
         .filter((o) => o.label || o.lines.length);
       if (!name && !opts.length) continue;
-      if (!name) return { error: which + ": adı boş bir öğün var." };
-      if (!RE_HM.test(m.time || "")) return { error: which + ": “" + name + "” için saat seç." };
+      if (!name) return { error: $t("{list}: adı boş bir öğün var.", { list: which }) };
+      if (!RE_HM.test(m.time || "")) return { error: $t("{list}: “{name}” için saat seç.", { list: which, name }) };
       opts.forEach((o, i) => {
-        if (!o.label) o.label = opts.length > 1 ? "Seçenek " + (i + 1) : "Plan";
+        if (!o.label) o.label = opts.length > 1 ? $t("Seçenek {n}", { n: i + 1 }) : $t("Plan");
       });
-      if (!opts.length) opts.push({ label: "Plan", lines: [] });
+      if (!opts.length) opts.push({ label: $t("Plan"), lines: [] });
       out.push({ id: m.id || mealUid(), name, time: m.time, options: opts });
     }
     out.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
     return { list: out };
   };
-  const wd = fix(D.weekday, "Hafta içi");
+  const wd = fix(D.weekday, $t("Hafta içi"));
   if (wd.error) return wd.error;
-  if (!wd.list.length) return "En az bir öğün ekle.";
+  if (!wd.list.length) return $t("En az bir öğün ekle.");
   let we = { list: clone(wd.list) };
   if (D.split) {
-    we = fix(D.weekend, "Hafta sonu");
+    we = fix(D.weekend, $t("Hafta sonu"));
     if (we.error) return we.error;
-    if (!we.list.length) return "Hafta sonu listesi boş. Ayrı listeyi kapat ya da öğün ekle.";
+    if (!we.list.length) return $t("Hafta sonu listesi boş. Ayrı listeyi kapat ya da öğün ekle.");
   }
   const id = D.id || D.validFrom;
   const doc = Object.assign({}, D.keep || {}, {
     validFrom: D.validFrom,
-    title: String(D.title || "").trim() || "Beslenme planı",
+    title: String(D.title || "").trim() || $t("Beslenme planı"),
     by: String(D.by || "").trim(),
     listNote: String(D.listNote || "").trim(),
     weekday: wd.list,

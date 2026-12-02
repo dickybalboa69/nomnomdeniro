@@ -8,6 +8,7 @@ import { S, invalidate, lsGet, lsSet } from "../core/state.js";
 import { saveSettings } from "../core/db.js";
 import { today, toMin, nowMin, n1, n2 } from "../core/time.js";
 import { toast } from "../ui/toast.js";
+import { $t } from "../core/i18n.js";
 import * as N from "./nutrition.js";
 
 /* ---------- theme ---------- */
@@ -43,7 +44,7 @@ export function setTheme(t) {
 
 export async function backup() {
   if (!S.downloads) {
-    toast("Bu görünümde dosya indirilemiyor.", { kind: "error" });
+    toast($t("Bu görünümde dosya indirilemiyor."), { kind: "error" });
     return;
   }
   const data = {
@@ -69,12 +70,12 @@ export async function backup() {
   };
   try {
     await S.downloads.save({ filename: `nomnomdeniro-yedek-${today()}.json`, data: JSON.stringify(data, null, 2) });
-    toast("Yedek hazır");
+    toast($t("Yedek hazır"));
   } catch (e) {
     const c = e && e.code;
     if (c === "declined") return;
-    if (c === "rate_limited") toast("Bir indirme penceresi zaten açık.", { kind: "error" });
-    else toast("Yedek indirilemedi.", { kind: "error" });
+    if (c === "rate_limited") toast($t("Bir indirme penceresi zaten açık."), { kind: "error" });
+    else toast($t("Yedek indirilemedi."), { kind: "error" });
   }
 }
 
@@ -104,7 +105,7 @@ export async function enableNotifications() {
     const r = await S.desktop.permissions.request(["notifications"]);
     notifState = (r && r.notifications) || notifState;
     if (notifState === "granted") {
-      await S.desktop.notification.show({ body: "Hatırlatıcılar açık. Öğünlerden 30 dakika önce ve su gerisinde kalınca haber vereceğim." });
+      await S.desktop.notification.show({ body: $t("Hatırlatıcılar açık. Öğünlerden 30 dakika önce ve su gerisinde kalınca haber vereceğim.") });
     }
   } catch (e) {
     notifState = String((e && e.message) || "").startsWith("EPERM") ? "denied" : notifState;
@@ -130,10 +131,10 @@ export async function installState() {
 export async function requestInstall() {
   try {
     const r = await S.desktop.install.request();
-    if (r === "installed") toast("Kurulum başladı. Uygulama ayrı bir pencerede açılacak.");
-    else if (r === "failed") toast("Kurulum tamamlanamadı.", { kind: "error" });
+    if (r === "installed") toast($t("Kurulum başladı. Uygulama ayrı bir pencerede açılacak."));
+    else if (r === "failed") toast($t("Kurulum tamamlanamadı."), { kind: "error" });
   } catch (e) {
-    toast("Kurulum başlatılamadı.", { kind: "error" });
+    toast($t("Kurulum başlatılamadı."), { kind: "error" });
   }
 }
 
@@ -181,7 +182,7 @@ async function tick() {
       const at = toMin(sh[m.id].shown);
       const k = `${t}|meal|${m.id}`;
       if (!sent[k] && nowM >= at - 30 && nowM < at) {
-        if (await notify(`${N.mealName(m)} ${sh[m.id].shown}'da (${at - nowM} dk sonra). Seçenekler: ${m.options.map((o) => o.label).join(", ")}.`)) markSent(sent, k);
+        if (await notify($t("{meal} {time}'da ({min} dk sonra). Seçenekler: {opts}.", { meal: N.mealName(m), time: sh[m.id].shown, min: at - nowM, opts: m.options.map((o) => o.label).join(", ") }))) markSent(sent, k);
         break;
       }
     }
@@ -194,7 +195,7 @@ async function tick() {
     const slot = Math.floor(nowM / 90);
     const k = `${t}|water|${slot}`;
     if (w < tg && due - w >= 0.5 && !sent[k]) {
-      if (await notify(`Su: ${n2(w)} / ${n1(tg)} L. Bu saate kadar yaklaşık ${n2(due)} L hedefleniyor; bir bardak iyi gelir.`)) markSent(sent, k);
+      if (await notify($t("Su: {w} / {tg} L. Bu saate kadar yaklaşık {due} L hedefleniyor; bir bardak iyi gelir.", { w: n2(w), tg: n1(tg), due: n2(due) }))) markSent(sent, k);
     }
   }
 }

@@ -6,6 +6,7 @@ import { S, invalidate } from "../core/state.js";
 import { html } from "../core/dom.js";
 import { registerActions, afterRender, reducedMotion, haptic } from "../core/render.js";
 import { icon } from "./icons.js";
+import { $t } from "../core/i18n.js";
 
 const sheets = {};
 export const registerSheet = (type, def) => (sheets[type] = def);
@@ -72,7 +73,7 @@ export function sheetView() {
         <div class="grip" aria-hidden="true"></div>
         <div class="sheet-title-row">
           <h2 class="sheet-title">${title}</h2>
-          <button class="icon-btn" data-a="sheetClose" aria-label="Kapat">${icon("x", 20)}</button>
+          <button class="icon-btn" data-a="sheetClose" aria-label="${$t("Kapat")}">${icon("x", 20)}</button>
         </div>
       </div>
       <div class="sheet-body">${body}</div>

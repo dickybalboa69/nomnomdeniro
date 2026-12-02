@@ -1,9 +1,22 @@
-// Dates, times and Turkish number formatting. Pure functions; no DOM.
+// Dates, times and number formatting in the interface language. Pure functions; no DOM.
 
-export const TR_MON = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
-export const TR_MON_F = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-export const TR_DAY = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
-export const TR_DAY_S = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+import { getLang, $t } from "./i18n.js";
+
+// Month and day names follow the interface language (the TR_ prefix is historical).
+const byLang = (tr, en) => new Proxy(tr, { get: (a, k) => (getLang() === "en" ? en : a)[k] });
+export const TR_MON = byLang(
+  ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
+  ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+);
+export const TR_MON_F = byLang(
+  ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
+  ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+);
+export const TR_DAY = byLang(
+  ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"],
+  ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+);
+export const TR_DAY_S = byLang(["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"], ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
 
 let clock = () => new Date();
 /** Test hook: replace the clock. */
@@ -61,9 +74,9 @@ export const RE_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /* ---------- formatting ---------- */
 
-const comma = (s) => s.replace(".", ",");
+const comma = (s) => (getLang() === "en" ? s : s.replace(".", ","));
 
-/** One decimal, Turkish comma, no trailing ",0". */
+/** One decimal, decimal comma in Turkish, no trailing ",0". */
 export function n1(v) {
   if (v == null || Number.isNaN(+v)) return "–";
   return comma(String(Math.round(+v * 10) / 10));
@@ -89,11 +102,11 @@ export function num(v) {
 
 export const fd = (s) => {
   const d = pd(s);
-  return `${d.getDate()} ${TR_MON[d.getMonth()]}`;
+  return getLang() === "en" ? `${TR_MON[d.getMonth()]} ${d.getDate()}` : `${d.getDate()} ${TR_MON[d.getMonth()]}`;
 };
 export const fdLong = (s) => {
   const d = pd(s);
-  return `${d.getDate()} ${TR_MON_F[d.getMonth()]}`;
+  return getLang() === "en" ? `${TR_MON_F[d.getMonth()]} ${d.getDate()}` : `${d.getDate()} ${TR_MON_F[d.getMonth()]}`;
 };
 export const fdDay = (s) => `${fd(s)} ${TR_DAY_S[weekday(s)]}`;
 
@@ -102,27 +115,27 @@ export function fhm(m) {
   const v = Math.round(Math.abs(m));
   const h = Math.floor(v / 60);
   const r = v % 60;
-  if (!h) return `${r} dk`;
-  return r ? `${h} sa ${r} dk` : `${h} sa`;
+  if (!h) return $t("{m} dk", { m: r });
+  return r ? $t("{h} sa {m} dk", { h, m: r }) : $t("{h} sa", { h });
 }
 export function fdays(n) {
-  if (n === 0) return "bugün";
-  if (n === 1) return "yarın";
-  if (n === -1) return "dün";
-  return n > 0 ? `${n} gün sonra` : `${-n} gün önce`;
+  if (n === 0) return $t("bugün");
+  if (n === 1) return $t("yarın");
+  if (n === -1) return $t("dün");
+  return n > 0 ? $t("{n} gün sonra", { n }) : $t("{n} gün önce", { n: -n });
 }
 export function relDay(s) {
   const n = diffDays(today(), s);
-  if (n === 0) return "Bugün";
-  if (n === -1) return "Dün";
-  if (n === 1) return "Yarın";
+  if (n === 0) return $t("Bugün");
+  if (n === -1) return $t("Dün");
+  if (n === 1) return $t("Yarın");
   return fdDay(s);
 }
 export function greeting(h = now().getHours()) {
-  if (h < 5) return "İyi geceler";
-  if (h < 12) return "Günaydın";
-  if (h < 18) return "İyi günler";
-  return "İyi akşamlar";
+  if (h < 5) return $t("İyi geceler");
+  if (h < 12) return $t("Günaydın");
+  if (h < 18) return $t("İyi günler");
+  return $t("İyi akşamlar");
 }
 export const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 export const clone = (o) => (o == null ? o : JSON.parse(JSON.stringify(o)));

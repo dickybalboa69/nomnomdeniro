@@ -5,6 +5,7 @@
 import { S } from "../core/state.js";
 import { writeDoc } from "../core/db.js";
 import { today, mondayOf } from "../core/time.js";
+import { $t } from "../core/i18n.js";
 
 const opt = (label, lines) => ({ label, lines });
 
@@ -12,22 +13,22 @@ export function examplePlan() {
   const from = mondayOf(today());
   return {
     validFrom: from,
-    title: "Örnek beslenme planı",
+    title: $t("Örnek beslenme planı"),
     by: "",
     goal: "",
     water: "",
-    listNote: "Bu bir örnektir. Porsiyonları ve seçenekleri kendi diyetisyeninle belirle, sonra Beslenme → Planı düzenle'den değiştir.",
+    listNote: $t("Bu bir örnektir. Porsiyonları ve seçenekleri kendi diyetisyeninle belirle, sonra Beslenme → Planı düzenle'den değiştir."),
     weekday: [
-      { id: "kahvalti", name: "Kahvaltı", time: "08:30", options: [opt("Yumurtalı", ["Haşlanmış yumurta", "Beyaz peynir", "Domates, salatalık, yeşillik", "Tam buğday ekmeği"]), opt("Yulaflı", ["Yulaf", "Süt ya da yoğurt", "Meyve"])] },
-      { id: "ara1", name: "Ara öğün", time: "11:00", options: [opt("Meyve", ["Bir porsiyon meyve"])] },
-      { id: "ogle", name: "Öğle yemeği", time: "13:00", options: [opt("Etli", ["Izgara tavuk ya da köfte", "Bulgur pilavı", "Salata"]), opt("Sebzeli", ["Zeytinyağlı sebze yemeği", "Yoğurt", "Tam buğday ekmeği"])] },
-      { id: "ara2", name: "Ara öğün", time: "16:30", options: [opt("Kuruyemiş", ["Bir avuç çiğ kuruyemiş"]), opt("Yoğurt", ["Yoğurt ya da ayran"])] },
-      { id: "aksam", name: "Akşam yemeği", time: "19:30", options: [opt("Sebze + protein", ["Sebze yemeği", "Yoğurt", "Salata"]), opt("Baklagil", ["Kuru baklagil yemeği", "Salata", "Yoğurt"])] },
+      { id: "kahvalti", name: $t("Kahvaltı"), time: "08:30", options: [opt($t("Yumurtalı"), [$t("Haşlanmış yumurta"), $t("Beyaz peynir"), $t("Domates, salatalık, yeşillik"), $t("Tam buğday ekmeği")]), opt($t("Yulaflı"), [$t("Yulaf"), $t("Süt ya da yoğurt"), $t("Meyve")])] },
+      { id: "ara1", name: $t("Ara öğün"), time: "11:00", options: [opt($t("Meyve"), [$t("Bir porsiyon meyve")])] },
+      { id: "ogle", name: $t("Öğle yemeği"), time: "13:00", options: [opt($t("Etli"), [$t("Izgara tavuk ya da köfte"), $t("Bulgur pilavı"), $t("Salata")]), opt($t("Sebzeli"), [$t("Zeytinyağlı sebze yemeği"), $t("Yoğurt"), $t("Tam buğday ekmeği")])] },
+      { id: "ara2", name: $t("Ara öğün"), time: "16:30", options: [opt($t("Kuruyemiş"), [$t("Bir avuç çiğ kuruyemiş")]), opt($t("Yoğurt"), [$t("Yoğurt ya da ayran")])] },
+      { id: "aksam", name: $t("Akşam yemeği"), time: "19:30", options: [opt($t("Sebze + protein"), [$t("Sebze yemeği"), $t("Yoğurt"), $t("Salata")]), opt($t("Baklagil"), [$t("Kuru baklagil yemeği"), $t("Salata"), $t("Yoğurt")])] },
     ],
     weekend: [
-      { id: "kahvalti", name: "Kahvaltı", time: "10:00", options: [opt("Hafta sonu kahvaltısı", ["Yumurta", "Peynir", "Zeytin", "Sebzeler", "Tam buğday ekmeği"])] },
-      { id: "ara1", name: "Ara öğün", time: "14:00", options: [opt("Meyve + kuruyemiş", ["Bir porsiyon meyve", "Bir avuç kuruyemiş"])] },
-      { id: "aksam", name: "Akşam yemeği", time: "19:00", options: [opt("Izgara", ["Izgara balık ya da tavuk", "Salata"]), opt("Sebze yemeği", ["Sebze yemeği", "Yoğurt"])] },
+      { id: "kahvalti", name: $t("Kahvaltı"), time: "10:00", options: [opt($t("Hafta sonu kahvaltısı"), [$t("Yumurta"), $t("Peynir"), $t("Zeytin"), $t("Sebzeler"), $t("Tam buğday ekmeği")])] },
+      { id: "ara1", name: $t("Ara öğün"), time: "14:00", options: [opt($t("Meyve + kuruyemiş"), [$t("Bir porsiyon meyve"), $t("Bir avuç kuruyemiş")])] },
+      { id: "aksam", name: $t("Akşam yemeği"), time: "19:00", options: [opt($t("Izgara"), [$t("Izgara balık ya da tavuk"), $t("Salata")]), opt($t("Sebze yemeği"), [$t("Sebze yemeği"), $t("Yoğurt")])] },
     ],
   };
 }
@@ -37,23 +38,23 @@ const ex = (id, name, extra = {}) => Object.assign({ id, name, step: 5 }, extra)
 export function exampleProgram() {
   const start = mondayOf(today());
   return {
-    name: "Örnek A/B tam vücut",
+    name: $t("Örnek A/B tam vücut"),
     startDate: start,
     dayOrder: ["A", "B"],
     days: {
       A: {
         pairs: [
-          { items: [ex("chest_press", "Göğüs press (makine)"), ex("leg_curl", "Leg curl (makine)")] },
-          { items: [ex("lat_pulldown", "Lat pulldown")] },
-          { items: [ex("leg_press", "Leg press"), ex("seated_row", "Seated row")] },
-          { items: [ex("plank", "Plank", { type: "bodyweight" })] },
+          { items: [ex("chest_press", $t("Göğüs press (makine)")), ex("leg_curl", $t("Leg curl (makine)"))] },
+          { items: [ex("lat_pulldown", $t("Lat pulldown"))] },
+          { items: [ex("leg_press", $t("Leg press")), ex("seated_row", $t("Seated row"))] },
+          { items: [ex("plank", $t("Plank"), { type: "bodyweight" })] },
         ],
       },
       B: {
         pairs: [
-          { items: [ex("goblet_squat", "Goblet squat (dambıl)", { step: 2 }), ex("lateral_raise", "Lateral raise", { step: 1 })] },
-          { items: [ex("db_rdl", "Dambıl Romanian deadlift", { step: 2, note: "Hafif başla, sırt düz" }), ex("shoulder_press", "Shoulder press (makine)")] },
-          { items: [ex("assisted_chin", "Assisted chin up", { type: "assisted", note: "Girilen kg makinenin yardımı; azaldıkça güçleniyorsun." })] },
+          { items: [ex("goblet_squat", $t("Goblet squat (dambıl)"), { step: 2 }), ex("lateral_raise", $t("Lateral raise"), { step: 1 })] },
+          { items: [ex("db_rdl", $t("Dambıl Romanian deadlift"), { step: 2, note: $t("Hafif başla, sırt düz") }), ex("shoulder_press", $t("Shoulder press (makine)"))] },
+          { items: [ex("assisted_chin", $t("Assisted chin up"), { type: "assisted", note: $t("Girilen kg makinenin yardımı; azaldıkça güçleniyorsun.") })] },
         ],
       },
     },
@@ -73,7 +74,7 @@ export function exampleProgram() {
       inclineMax: 12,
       speedMax: 6,
       minMax: 35,
-      notes: ["Konuşabilecek ama şarkı söyleyemeyecek tempoda yürü.", "Ağrı olursa eğimi düşür."],
+      notes: [$t("Konuşabilecek ama şarkı söyleyemeyecek tempoda yürü."), $t("Ağrı olursa eğimi düşür.")],
     },
   };
 }
@@ -81,7 +82,7 @@ export function exampleProgram() {
 /** A blank program to start from in the editor. */
 export function blankProgram() {
   return {
-    name: "Programım",
+    name: $t("Programım"),
     startDate: today(),
     dayOrder: ["A"],
     days: { A: { pairs: [{ items: [{ id: "ex" + Date.now().toString(36), name: "", step: 5 }] }] } },

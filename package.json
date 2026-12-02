@@ -1,6 +1,6 @@
 {
   "name": "nomnomdeniro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Nomnomdeniro: an offline, open-source daily tracker for a meal plan, training, body progress, water and sleep. One web codebase, two targets: an Android app (Capacitor) and a claude.ai artifact.",
