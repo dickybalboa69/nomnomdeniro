@@ -103,8 +103,8 @@ Tüm kayıt biçimleri `src/domain/*.js` dosyalarının başındaki notlarda.
 1. Bu repoyu **fork**'la.
 2. Fork'unda **Actions** sekmesini aç ve iş akışlarını etkinleştir.
 3. Her push'ta `android` iş akışı testleri çalıştırır, uygulamayı derler ve APK'yı
-   **Artifacts** altına koyar. `v1.0.1` gibi bir etiket (tag) push'larsan APK bir
-   **Release** olarak da yayımlanır.
+   **Artifacts** altına koyar. **Releases → Draft a new release**'ten `v1.0.1` gibi yeni bir
+   etiketle sürüm yayımladığında (ya da böyle bir etiketi push'ladığında) APK o sürüme eklenir.
 
 **İmzalama anahtarı (önemli).** Android bir güncellemeyi yalnızca önceki sürümle **aynı
 anahtarla** imzalanmışsa kurar. Anahtar eklemezsen iş akışı bir *debug* APK üretir; kurulur

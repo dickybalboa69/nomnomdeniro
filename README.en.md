@@ -103,7 +103,8 @@ All record shapes are described in the notes at the top of the `src/domain/*.js`
 1. **Fork** this repository.
 2. Open the **Actions** tab in your fork and enable workflows.
 3. On every push the `android` workflow runs the tests, builds the app and puts the APK under
-   **Artifacts**. If you push a tag such as `v1.0.1`, the APK is also published as a **Release**.
+   **Artifacts**. When you publish a release under **Releases → Draft a new release** with a new
+   tag such as `v1.0.1` (or push such a tag), the APK is attached to that release.
 
 **Signing key (important).** Android only installs an update if it is signed with the **same key**
 as the installed version. Without a key the workflow builds a *debug* APK; it installs, but each

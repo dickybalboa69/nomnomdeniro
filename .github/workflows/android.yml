@@ -1,7 +1,8 @@
 name: android
 
 # Every push builds and tests the app and keeps the APK as a workflow artifact.
-# Pushing a tag like v1.2.0 also publishes the APK as a GitHub release.
+# Publishing a GitHub release (Releases → Draft a new release, new tag like v1.2.0), or pushing
+# such a tag, builds the APK and attaches it to that release.
 #
 # Signing: add these repository secrets (Settings → Secrets and variables → Actions) to get a
 # release APK signed with your own key. Without them CI builds a debug APK, which installs fine
@@ -15,6 +16,8 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  release:
+    types: [published]
   pull_request:
   workflow_dispatch:
 
@@ -121,12 +124,17 @@ jobs:
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
         run: |
-          gh release create "${{ github.ref_name }}" apk/*.apk \
-            --repo "${{ github.repository }}" \
-            --title "Nomnomdeniro ${{ github.ref_name }}" \
-            --notes "Telefona kurmak için aşağıdaki APK dosyasını indir. Kurulum: README → Kurulum." \
-            --latest
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" apk/*.apk --clobber --repo "$REPO"
+          else
+            gh release create "$TAG" apk/*.apk --repo "$REPO" \
+              --title "Nomnomdeniro $TAG" \
+              --notes "Telefona kurmak için aşağıdaki APK dosyasını indir / Download the APK below to install. README → Kurulum / Install." \
+              --latest
+          fi
 
   smoke:
     # Install the APK on an emulator, launch it, and keep a screenshot and the log as an
