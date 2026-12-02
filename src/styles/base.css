@@ -1,0 +1,264 @@
+/* Base: reset, type, layout column, tab bar, view transitions. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--bg);
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--t-sm) / 1.45 var(--f-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+body.has-sheet {
+  overflow: hidden;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--f-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  touch-action: manipulation;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg {
+  display: block;
+}
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+::selection {
+  background: var(--accent-soft);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--ink-2);
+}
+.faint {
+  color: var(--ink-3);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.pre {
+  white-space: pre-wrap;
+}
+
+/* ---------- app column ---------- */
+
+#app {
+  max-width: var(--col);
+  margin: 0 auto;
+  padding: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 12px) var(--pad) calc(var(--tabbar-h) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 40px);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+#view {
+  view-transition-name: main;
+}
+body.is-immersive #app {
+  padding-bottom: calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 32px);
+}
+
+/* ---------- tab bar ---------- */
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  -webkit-backdrop-filter: saturate(170%) blur(20px);
+  backdrop-filter: saturate(170%) blur(20px);
+  border-top: 1px solid var(--line);
+  view-transition-name: tabbar;
+  transition: transform 420ms var(--spring), opacity 200ms linear;
+}
+body.is-immersive .tabbar {
+  transform: translateY(110%);
+  opacity: 0;
+  pointer-events: none;
+}
+.tabbar-in {
+  max-width: var(--col);
+  margin: 0 auto;
+  height: var(--tabbar-h);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: color 160ms linear;
+}
+.tab .ic {
+  transition: transform 380ms var(--spring-pop);
+}
+.tab[aria-current="page"] {
+  color: var(--ink);
+}
+.tab[aria-current="page"] .ic {
+  transform: translateY(-1px) scale(1.06);
+}
+.tab:active .ic {
+  transform: scale(0.88);
+}
+
+/* ---------- view transitions ---------- */
+
+::view-transition-group(main) {
+  animation-duration: 340ms;
+}
+::view-transition-old(main) {
+  animation: 160ms var(--ease-in) both vt-fade-out;
+}
+::view-transition-new(main) {
+  animation: 340ms var(--ease-out) both vt-fade-in;
+}
+:root[data-nav="fwd"]::view-transition-old(main) {
+  animation: 180ms var(--ease-in) both vt-out-left;
+}
+:root[data-nav="fwd"]::view-transition-new(main) {
+  animation: 380ms var(--ease-out) both vt-in-right;
+}
+:root[data-nav="back"]::view-transition-old(main) {
+  animation: 180ms var(--ease-in) both vt-out-right;
+}
+:root[data-nav="back"]::view-transition-new(main) {
+  animation: 380ms var(--ease-out) both vt-in-left;
+}
+::view-transition-old(tabbar),
+::view-transition-new(tabbar) {
+  animation: none;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes vt-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+@keyframes vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes vt-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+
+/* Fresh nodes ease in once; morph keeps existing nodes, so this never replays on update. */
+.enter {
+  animation: enter 420ms var(--ease-out) both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.crash {
+  padding: 48px 0;
+}
+.crash h2 {
+  font-size: var(--t-md);
+  margin-bottom: 8px;
+}
+.crash pre {
+  white-space: pre-wrap;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  margin-top: 16px;
+}

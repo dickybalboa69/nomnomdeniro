@@ -1,0 +1,25 @@
+{
+  "appId": "org.nomnomdeniro.app",
+  "appName": "Nomnomdeniro",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#ffffff",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#ffffff",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_nnd",
+      "iconColor": "#F2542D"
+    },
+    "SystemBars": {
+      "insetsHandling": "css"
+    }
+  }
+}

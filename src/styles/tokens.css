@@ -1,0 +1,110 @@
+/* Design tokens.
+   Light: white ground, warm-grey surfaces, ink for primary actions.
+   Accent (tomato) marks food and the brand; blue is water; green appears only for "done".
+   Type: Inter Tight for display and numbers, Inter for text. Sizes: 13 / 16 / 20 / 34 / 56. */
+
+:root {
+  --bg: #ffffff;
+  --surface: #f5f5f3;
+  --surface-2: #ebebe8;
+  --raised: #ffffff;
+  --ink: #111214;
+  --ink-2: #5e6066;
+  --ink-3: #9a9ca1;
+  --line: #e7e7e4;
+  --line-2: #d9d9d5;
+  --on-ink: #ffffff;
+  --scrim: rgba(17, 18, 20, 0.36);
+
+  --accent: #f2542d;
+  --accent-ink: #c93b17;
+  --accent-soft: #fdebe5;
+  --water: #2d7df6;
+  --water-soft: #e6effe;
+  --good: #1e9e5a;
+  --good-soft: #e3f4ea;
+  --warn: #c2651a;
+  --warn-soft: #f9ecdf;
+  --sleep: #7d7ae8;
+  --sleep-soft: #eeedfc;
+
+  --f-display: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-text: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --t-xs: 13px;
+  --t-sm: 16px;
+  --t-md: 20px;
+  --t-lg: 34px;
+  --t-xl: 56px;
+
+  --r-xl: 28px;
+  --r-lg: 22px;
+  --r-md: 16px;
+  --r-sm: 12px;
+
+  --pad: 20px;
+  --tabbar-h: 64px;
+  --col: 560px;
+
+  /* Damped spring (ζ≈0.82): settles with a hint of overshoot. */
+  --spring: linear(0, 0.0135, 0.049, 0.1003, 0.1621, 0.2303, 0.3016, 0.3733, 0.4435, 0.5107, 0.574, 0.6327, 0.6865, 0.735, 0.7785, 0.817, 0.8507, 0.88, 0.9051, 0.9266, 0.9446, 0.9596, 0.972, 0.9821, 0.9901, 0.9964, 1.0013, 1.0049, 1.0075, 1.0093, 1.0104, 1.011, 1.0111, 1.0109, 1.0105, 1.0099, 1.0092, 1.0085, 1.0077, 1.0069, 1.0061, 1.0054, 1.0047, 1.004, 1.0034, 1.0029, 1.0024, 1.002, 1);
+  /* Livelier spring (ζ≈0.62) for small confirmations. */
+  --spring-pop: linear(0, 0.0215, 0.0782, 0.1594, 0.2561, 0.3606, 0.4667, 0.5697, 0.6662, 0.7536, 0.8305, 0.8962, 0.9507, 0.9944, 1.028, 1.0525, 1.0691, 1.0789, 1.0831, 1.083, 1.0794, 1.0734, 1.0658, 1.0573, 1.0485, 1.0397, 1.0314, 1.0237, 1.0169, 1.011, 1.006, 1.002, 0.9988, 0.9964, 0.9948, 0.9937, 0.9932, 0.993, 0.9932, 0.9936, 0.9942, 0.9949, 0.9956, 0.9964, 0.9971, 0.9977, 0.9983, 0.9989, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e0f11;
+    --surface: #17181b;
+    --surface-2: #212226;
+    --raised: #1b1c20;
+    --ink: #f2f2f0;
+    --ink-2: #a0a3a9;
+    --ink-3: #6b6e74;
+    --line: #26282c;
+    --line-2: #34363b;
+    --on-ink: #0e0f11;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --accent: #ff6a45;
+    --accent-ink: #ff8a6b;
+    --accent-soft: rgba(255, 106, 69, 0.14);
+    --water: #4c93ff;
+    --water-soft: rgba(76, 147, 255, 0.15);
+    --good: #3cc77f;
+    --good-soft: rgba(60, 199, 127, 0.14);
+    --warn: #e8964f;
+    --warn-soft: rgba(232, 150, 79, 0.14);
+    --sleep: #8f8cf5;
+    --sleep-soft: rgba(143, 140, 245, 0.15);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e0f11;
+  --surface: #17181b;
+  --surface-2: #212226;
+  --raised: #1b1c20;
+  --ink: #f2f2f0;
+  --ink-2: #a0a3a9;
+  --ink-3: #6b6e74;
+  --line: #26282c;
+  --line-2: #34363b;
+  --on-ink: #0e0f11;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --accent: #ff6a45;
+  --accent-ink: #ff8a6b;
+  --accent-soft: rgba(255, 106, 69, 0.14);
+  --water: #4c93ff;
+  --water-soft: rgba(76, 147, 255, 0.15);
+  --good: #3cc77f;
+  --good-soft: rgba(60, 199, 127, 0.14);
+  --warn: #e8964f;
+  --warn-soft: rgba(232, 150, 79, 0.14);
+  --sleep: #8f8cf5;
+  --sleep-soft: rgba(143, 140, 245, 0.15);
+  color-scheme: dark;
+}

@@ -1,0 +1,86 @@
+apply plugin: 'com.android.application'
+
+// Release signing. Android only installs an update when it is signed with the same key as the
+// installed app, so keep your key safe and use it for every build. The key is never committed:
+//   - CI: repository secrets (see README) are decoded into a file and passed as env variables.
+//   - Local: either the same env variables, or keystore/keystore.properties next to android/
+//     (storeFile, storePassword, keyAlias, keyPassword; the keystore/ folder is git-ignored).
+// Without a key, build the debug APK instead (./gradlew assembleDebug).
+def ksProps = new Properties()
+def ksFile = rootProject.file("../keystore/keystore.properties")
+if (ksFile.exists()) {
+    ksFile.withInputStream { ksProps.load(it) }
+}
+def envStore = System.getenv("NND_KEYSTORE_FILE")
+def hasEnvKey = envStore != null && !envStore.isEmpty() && file(envStore).exists()
+def hasKey = hasEnvKey || ksFile.exists()
+
+android {
+    namespace = "org.nomnomdeniro.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "org.nomnomdeniro.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // CI passes -PversionCode=<run number> (always increasing) and -PversionName=<package.json version>.
+        versionCode((project.findProperty("versionCode") ?: "1") as Integer)
+        versionName((project.findProperty("versionName") ?: "1.0.0") as String)
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (hasEnvKey) {
+                storeFile file(envStore)
+                storePassword System.getenv("NND_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("NND_KEY_ALIAS")
+                keyPassword System.getenv("NND_KEY_PASSWORD")
+            } else if (ksFile.exists()) {
+                storeFile rootProject.file("../keystore/" + ksProps["storeFile"])
+                storePassword ksProps["storePassword"]
+                keyAlias ksProps["keyAlias"]
+                keyPassword ksProps["keyPassword"]
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (hasKey) signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
